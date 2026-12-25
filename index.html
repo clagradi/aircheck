@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-rehearsal="browser">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e3e9ee">
+  <meta name="description" content="AIRCheck is a fictional telephone puzzle. Interrupt an unreliable broadcast and rewrite the fragment that survives.">
+  <title>AIRCheck — The last transmission</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#console">Skip to the rehearsal</a>
+  <header class="masthead">
+    <a class="wordmark" href="./" aria-label="AIRCheck home"><svg aria-hidden="true" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14"/><path d="M9 21V13m5 12V9m6 18V7m5 14V13"/></svg>AIRCheck</a>
+    <p>A playable transmission from the midnight archive</p>
+    <button class="quiet-button" id="rules-open" aria-expanded="false" aria-controls="rules">How to play <span aria-hidden="true">?</span></button>
+  </header>
+
+  <main>
+    <section class="introduction" aria-labelledby="page-title">
+      <div>
+        <p class="edition">The last transmission</p>
+        <h1 id="page-title">Catch the word.<br>Change the ending.</h1>
+      </div>
+      <div class="intro-copy"><p>Mara reads the same wrong bulletin every midnight. Cut her off. Correct a word. The scrap you catch is all she remembers next time.</p><p class="mode-note"><span class="status-dot" aria-hidden="true"></span>Browser simulation. Scripted dialogue. No phone call.</p></div>
+    </section>
+
+    <section class="rules" id="rules" hidden aria-label="How to play">
+      <ol>
+        <li><strong>Play the bulletin.</strong> Watch the words arrive. Audio is optional.</li>
+        <li><strong>Interrupt after a wrong detail.</strong> Press the cut button, Space, or a played word.</li>
+        <li><strong>Correct one word.</strong> The ferry must wait, the light must be on, and the north channel must be closed.</li>
+      </ol>
+      <p>Only your caught prefix survives. Work from the first mistake to the last, keeping earlier corrections inside the next cut. This is a fictional story, with illustrative browser timing. A phone call uses Twilio’s reported playback boundary.</p>
+    </section>
+
+    <section class="console-layout" id="console" aria-label="The archive rehearsal">
+      <aside class="world-panel" aria-labelledby="harbour-title">
+        <div class="panel-heading"><h2 id="harbour-title">Beyond the microphone</h2><span>Fictional harbour</span></div>
+        <svg class="harbour" viewBox="0 0 240 184" role="img" aria-labelledby="harbour-img-title">
+          <title id="harbour-img-title">A lighthouse and ferry in the fictional midnight harbour</title>
+          <path class="sky-line" d="M12 35h9m8-14h7m99 5h10m52 15h8M62 15h4m75 34h5"/>
+          <circle class="moon" cx="192" cy="24" r="10"/>
+          <path class="coast" d="M0 129l30-7 11 8 22-10 15 11 31-4 19 9 23-5 25 9 24-4 40 14v34H0z"/>
+          <path class="lighthouse-body" d="M49 117l6-52h18l7 52z"/><path class="roof" d="M48 61l16-13 16 13z"/>
+          <path class="tower-lines" d="M53 88h22m-24 15h26m-19 14v-13h12v13"/>
+          <rect id="lamp" class="lamp" x="55" y="64" width="18" height="12"/>
+          <path id="beam" class="beam" d="M76 65l137-31v72L76 75z"/>
+          <g id="ferry-figure"><path class="ferry-body" d="M124 145h56l-10 13h-35z"/><path class="ferry-cabin" d="M140 145v-14h22v14m-12-14v-7"/><path class="windows" d="M144 137h5m5 0h5"/></g>
+          <path class="waves" d="M10 159q12-8 24 0t24 0m-34 13q12-8 24 0t24 0m109-4q12-8 24 0t24 0m-4-52l8-6 7 9 6-4 9 12"/>
+          <path id="channel-mark" class="channel-mark" d="M198 112l19-19m-19 0l19 19"/>
+        </svg>
+        <dl class="world-readings">
+          <div><dt>The last ferry</dt><dd id="ferry-value">Leaves at midnight <span>Wrong</span></dd></div>
+          <div><dt>The lighthouse</dt><dd id="light-value">Light off <span>Wrong</span></dd></div>
+          <div><dt>The north channel</dt><dd id="channel-value">Reported clear <span>Wrong</span></dd></div>
+        </dl>
+        <p class="world-footnote">The rocks are north.<br>The ferry belongs in harbour tonight.</p>
+      </aside>
+
+      <div class="machine">
+        <div class="machine-top"><div><span class="led" id="onair-led" aria-hidden="true"></span><span id="machine-status">Tape ready</span></div><p>Channel <strong>07</strong></p><p class="loop-counter">Loop <strong id="loop-count">01</strong></p></div>
+        <div class="reel-deck" aria-hidden="true">
+          <div class="reel"><div class="reel-disc"><i></i><i></i><i></i><i></i></div><div class="hub"></div></div>
+          <div class="tape-bridge"><span></span><b>23:59</b><span></span></div>
+          <div class="reel right-reel"><div class="reel-disc"><i></i><i></i><i></i><i></i></div><div class="hub"></div></div>
+        </div>
+
+        <div class="monitor" aria-labelledby="bulletin-title">
+          <div class="monitor-top"><h2 id="bulletin-title">Mara’s bulletin</h2><span id="playback-progress">Waiting for playback</span></div>
+          <p class="voice-line" id="bulletin" aria-label="The current bulletin"></p>
+          <div class="tape-index"><span>Playback boundary</span><span id="tape-position">Waiting for the tape</span></div>
+          <div class="tape-timeline" id="tape-timeline" role="group" aria-label="Played-word timeline"><div id="tape-words" class="tape-words"></div><span class="playhead" id="playhead" aria-hidden="true"></span><div id="tape-splices" class="tape-splices" aria-hidden="true"></div></div>
+          <div class="splice-list" id="splice-list" aria-label="Correction marks"><span>No corrections yet</span></div>
+          <div class="monitor-bottom"><span id="playing-instruction">Start the tape. Catch a mistake as it plays.</span><span class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+        </div>
+
+        <div class="transport" aria-label="Tape controls">
+          <button class="play-button" id="play" disabled><span aria-hidden="true">▶</span><span>Play bulletin</span></button>
+          <button class="cut-button" id="cut" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 5 16 14M4 19 20 5"/><circle cx="5" cy="6" r="3"/><circle cx="5" cy="18" r="3"/></svg><span>Cut the tape</span><kbd>Space</kbd></button>
+          <button class="reset-button" id="reset" aria-label="Start a new archive" title="Start a new archive">↺</button>
+        </div>
+        <div class="sound-options"><label><input id="voice-toggle" type="checkbox"> Device voice</label><label><input id="texture-toggle" type="checkbox"> Tape texture</label><span>Both optional. Your microphone stays off.</span></div>
+
+        <form class="caller" id="caller-form">
+          <div class="caller-heading"><label for="correction">Your line to Mara</label><button type="button" class="text-button" id="hint">Need a hint?</button></div>
+          <div class="input-row"><input id="correction" type="text" placeholder="Try “the ferry waits”" autocomplete="off" maxlength="300" disabled><button id="send" type="submit" disabled>Say it <span aria-hidden="true">↗</span></button></div>
+          <p id="response" class="response" role="status">Opening a fresh browser archive…</p>
+        </form>
+      </div>
+
+      <aside class="memory-panel" aria-labelledby="memory-title">
+        <div class="panel-heading"><h2 id="memory-title">What survives</h2><span>The next loop’s memory</span></div>
+        <div class="scrap" id="scrap"><span class="scrap-hole" aria-hidden="true"></span><p id="saved-fragment">Nothing yet.<br>Catch a fragment to keep it.</p><span class="scrap-edge" aria-hidden="true"></span></div>
+        <div id="cut-receipt" class="cut-receipt" hidden><h3>Your last cut</h3><p id="cut-text"></p><p class="receipt-source">Synthetic browser event</p></div>
+        <p class="memory-rule">Words after the cut are lost.<br>A shorter cut can undo an earlier fix.</p>
+        <button class="text-button history-toggle" id="history-toggle" aria-expanded="false" aria-controls="history">Open the event log <span aria-hidden="true">+</span></button>
+        <ol class="history" id="history" hidden></ol>
+      </aside>
+    </section>
+
+    <section class="ending" id="ending" hidden aria-labelledby="ending-title"><span aria-hidden="true">✦</span><div><h2 id="ending-title">For once, midnight passes.</h2><p>The ferry waits. A light crosses the water. Three small corrections, kept on one scrap of tape.</p></div><button id="ending-replay">Hear the restored bulletin</button></section>
+
+    <section class="phone-note" aria-label="Phone version"><div><h2>One voice. One interruption. A different night.</h2><p>The phone version uses Twilio ConversationRelay to catch the reported spoken fragment. A configured language model interprets your correction. The story engine decides what can change.</p></div><div class="phone-status"><span class="status-dot" aria-hidden="true"></span><p id="phone-status">Phone service has not been configured.</p></div></section>
+    <footer><span>AIRCheck · An original fictional puzzle</span><span>Browser rehearsal uses scripted responses and illustrative timing. Real call verification is pending.</span></footer>
+  </main>
+  <div class="sr-only" role="status" aria-live="polite" id="announcer"></div>
+</body>
+</html>
