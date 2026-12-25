@@ -33,7 +33,7 @@
         <li><strong>Interrupt after a wrong detail.</strong> Press the cut button, Space, or a played word.</li>
         <li><strong>Correct one word.</strong> The ferry must wait, the light must be on, and the north channel must be closed.</li>
       </ol>
-      <p>Only your caught prefix survives. Work from the first mistake to the last, keeping earlier corrections inside the next cut. This is a fictional story, with illustrative browser timing. A phone call uses Twilio’s reported playback boundary.</p>
+      <p>Only your caught prefix survives. Work from the first mistake to the last, keeping earlier corrections inside the next cut. Turn on Hear Mara to follow the recorded bulletin. Silent play uses a simulated clock. A phone call uses Twilio’s reported playback boundary.</p>
     </section>
 
     <section class="console-layout" id="console" aria-label="The archive rehearsal">
@@ -82,7 +82,7 @@
           <button class="cut-button" id="cut" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 5 16 14M4 19 20 5"/><circle cx="5" cy="6" r="3"/><circle cx="5" cy="18" r="3"/></svg><span>Cut the tape</span><kbd>Space</kbd></button>
           <button class="reset-button" id="reset" aria-label="Start a new archive" title="Start a new archive">↺</button>
         </div>
-        <div class="sound-options"><label><input id="voice-toggle" type="checkbox"> Device voice</label><label><input id="texture-toggle" type="checkbox"> Tape texture</label><span>Both optional. Your microphone stays off.</span></div>
+        <div class="sound-options"><label><input id="voice-toggle" type="checkbox"> Hear Mara</label><label><input id="texture-toggle" type="checkbox"> Tape texture</label><span id="sound-note" role="status">Optional sound. Microphone off.</span></div>
 
         <form class="caller" id="caller-form">
           <div class="caller-heading"><label for="correction">Your line to Mara</label><button type="button" class="text-button" id="hint">Need a hint?</button></div>
@@ -104,7 +104,7 @@
     <section class="ending" id="ending" hidden aria-labelledby="ending-title"><span aria-hidden="true">✦</span><div><h2 id="ending-title">For once, midnight passes.</h2><p>The ferry waits. A light crosses the water. Three small corrections, kept on one scrap of tape.</p></div><button id="ending-replay">Hear the restored bulletin</button></section>
 
     <section class="phone-note" aria-label="Phone version"><div><h2>One voice. One interruption. A different night.</h2><p>The phone version uses Twilio ConversationRelay to catch the reported spoken fragment. A configured language model interprets your correction. The story engine decides what can change.</p></div><div class="phone-status"><span class="status-dot" aria-hidden="true"></span><p id="phone-status">Phone service has not been configured.</p></div></section>
-    <footer><span>AIRCheck · An original fictional puzzle</span><span>Browser rehearsal uses scripted responses and illustrative timing. Real call verification is pending.</span></footer>
+    <footer><span>AIRCheck · An original fictional puzzle</span><span>Scripted browser rehearsal. Mara’s bulletin is prerecorded with an AI voice. Phone test pending.</span></footer>
   </main>
   <div class="sr-only" role="status" aria-live="polite" id="announcer"></div>
 </body>

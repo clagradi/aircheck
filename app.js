@@ -1,3 +1,5 @@
+import { cueTape, loadTape, tapePlan } from './tape.js';
+
 const $ = id => document.getElementById(id);
 const controls = ['play', 'cut', 'reset', 'send', 'correction', 'hint'];
 const browserMode = document.documentElement.dataset.rehearsal === 'browser';
@@ -11,6 +13,9 @@ let words = [];
 let timer = null;
 let playbackStart = 0;
 let audio = null;
+let track = null;
+let preparing = false;
+let generation = 0;
 let texture = null;
 let wordText = '';
 
@@ -157,6 +162,10 @@ function render() {
 }
 
 function stopPlayback() {
+  generation += 1;
+  preparing = false;
+  track?.stop();
+  track = null;
   clearTimeout(timer);
   timer = null;
   playing = false;
@@ -171,11 +180,7 @@ function speakOnDevice(text) {
   if (!$('voice-toggle').checked || !window.speechSynthesis) return;
   const voices = window.speechSynthesis.getVoices();
   const voice = voices.find(voice => voice.localService && /^en[-_]/i.test(voice.lang));
-  if (!voice) {
-    $('voice-toggle').checked = false;
-    respond('An on-device English voice is unavailable. You can play using the word-by-word captions.');
-    return;
-  }
+  if (!voice) return;
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.voice = voice;
   utterance.rate = 0.9;
@@ -210,10 +215,52 @@ function startTexture() {
 
 function stopTexture() { if (texture) { texture.stop(); texture.disconnect(); texture = null; } }
 
-function playSpeech(text) {
+function readyAudio() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) throw new Error('No audio context.');
+  audio ||= new Context();
+  if (audio.state === 'running') return Promise.resolve();
+  return Promise.race([
+    audio.resume(),
+    new Promise((_, reject) => setTimeout(() => reject(new Error('Audio paused.')), 1700)),
+  ]);
+}
+
+function captionsOnly() {
+  $('voice-toggle').checked = false;
+  $('sound-note').textContent = 'Sound unavailable. Captions still work.';
+}
+
+function finishPlayback() {
+  stopPlayback();
+  $('machine-status').textContent = state.solved ? 'Bulletin restored' : 'The bulletin has ended';
+  $('playing-instruction').textContent = state.solved ? 'The whole corrected fragment survived.' : 'Replay to catch a word before the tape ends.';
+  announce(state.solved ? 'The restored bulletin has finished.' : 'The bulletin ended. Replay to catch a mistake.');
+}
+
+async function playSpeech(text) {
   stopPlayback();
   wordIndex = -1;
   renderWords(text);
+  const own = generation;
+  const plan = tapePlan(text, state.solved);
+  if ($('voice-toggle').checked && plan) {
+    preparing = true;
+    $('machine-status').textContent = 'Loading Mara’s voice…';
+    try {
+      await readyAudio();
+      const buffer = await loadTape(audio);
+      if (own !== generation) return;
+      if ($('voice-toggle').checked) {
+        track = cueTape(audio, buffer, plan);
+        $('sound-note').textContent = 'Recorded voice. Microphone off.';
+      }
+    } catch {
+      if (own !== generation) return;
+      captionsOnly();
+    }
+    preparing = false;
+  }
   playing = true;
   playbackStart = performance.now();
   document.querySelector('.machine').classList.add('is-playing');
@@ -221,18 +268,29 @@ function playSpeech(text) {
   $('machine-status').textContent = 'On the rehearsal tape';
   $('playing-instruction').textContent = 'Cut after a wrong detail. Press Space or a played word.';
   startTexture();
-  speakOnDevice(text);
+  if (track) {
+    // Use the playback clock. A delayed timer catches up to the sound
+    // instead of making every following word progressively later.
+    const follow = () => {
+      if (own !== generation) return;
+      const elapsed = track.elapsed();
+      const previous = wordIndex;
+      while (elapsed >= plan.ends[wordIndex + 1]) wordIndex++;
+      if (wordIndex !== previous) updateWordState();
+      if (elapsed >= plan.duration) return finishPlayback();
+      if (wordIndex === words.length - 1) $('playing-instruction').textContent = plan.tag;
+      const next = plan.ends[wordIndex + 1] ?? plan.duration;
+      timer = setTimeout(follow, Math.max(12, Math.min(160, (next - elapsed) * 1000)));
+    };
+    follow();
+    return;
+  }
   const tick = () => {
+    if (own !== generation) return;
     wordIndex += 1;
     updateWordState();
-    if (wordIndex >= words.length - 1) {
-      timer = setTimeout(() => {
-        stopPlayback();
-        $('machine-status').textContent = state.solved ? 'Bulletin restored' : 'The bulletin has ended';
-        $('playing-instruction').textContent = state.solved ? 'The whole corrected fragment survived.' : 'Replay to catch a word before the tape ends.';
-        announce(state.solved ? 'The restored bulletin has finished.' : 'The bulletin ended. Replay to catch a mistake.');
-      }, 1200);
-    } else timer = setTimeout(tick, 330 + (/[.,]$/.test(words[wordIndex]) ? 200 : 0));
+    if (wordIndex >= words.length - 1) timer = setTimeout(finishPlayback, 1200);
+    else timer = setTimeout(tick, 330 + (/[.,]$/.test(words[wordIndex]) ? 200 : 0));
   };
   tick();
 }
@@ -253,7 +311,7 @@ async function play() {
 async function cut(index = wordIndex) {
   if (!playing || index < 0 || busy) return;
   const prefix = words.slice(0, index + 1).join(' ');
-  const durationMs = Math.round(performance.now() - playbackStart);
+  const durationMs = Math.round(track ? track.elapsed() * 1000 : performance.now() - playbackStart);
   wordIndex = index;
   stopPlayback();
   setBusy(true);
@@ -271,7 +329,8 @@ async function cut(index = wordIndex) {
 
 async function say(text) {
   if (busy || !text.trim()) return;
-  if (playing) await cut();
+  if (preparing || (playing && wordIndex < 0)) stopPlayback();
+  else if (playing) await cut();
   setBusy(true);
   try {
     const previousLoop = state.loop;
@@ -313,10 +372,26 @@ $('cut').addEventListener('click', () => cut());
 $('reset').addEventListener('click', reset);
 $('caller-form').addEventListener('submit', event => { event.preventDefault(); say($('correction').value); });
 $('hint').addEventListener('click', () => say('help'));
-$('voice-toggle').addEventListener('change', () => { if (!$('voice-toggle').checked) window.speechSynthesis?.cancel(); });
+$('voice-toggle').addEventListener('change', () => {
+  if (!$('voice-toggle').checked) {
+    window.speechSynthesis?.cancel();
+    track?.stop();
+    $('sound-note').textContent = 'Optional sound. Microphone off.';
+    return;
+  }
+  $('sound-note').textContent = playing ? 'Mara joins on replay.' : 'Recorded voice. Microphone off.';
+  // Unlock from a gesture, including in browsers where a server round trip
+  // would otherwise lose user activation. Load audio only on an explicit opt-in.
+  try { readyAudio().then(() => loadTape(audio)).catch(() => {}); }
+  catch { captionsOnly(); }
+});
 $('texture-toggle').addEventListener('change', () => { stopTexture(); if (playing) startTexture(); });
 document.addEventListener('keydown', event => {
-  if (event.code === 'Space' && playing && !['INPUT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement?.tagName)) { event.preventDefault(); cut(); }
+  if (event.code !== 'Space' || !playing || event.repeat) return;
+  const focus = document.activeElement;
+  if (focus !== $('play') && ['INPUT', 'TEXTAREA', 'BUTTON'].includes(focus?.tagName)) return;
+  event.preventDefault();
+  cut();
 });
 $('rules-open').addEventListener('click', () => { const opened = $('rules').hidden; $('rules').hidden = !opened; $('rules-open').setAttribute('aria-expanded', String(opened)); });
 $('history-toggle').addEventListener('click', () => { const opened = $('history').hidden; $('history').hidden = !opened; $('history-toggle').setAttribute('aria-expanded', String(opened)); });
