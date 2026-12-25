@@ -84,6 +84,8 @@ The `GET /api/status` endpoint distinguishes configuration from live verificatio
 
 Only a cut belonging to the current bulletin can authorize an edit. A partial word cannot authorize changing the whole detail. Unknown facts and invalid model output leave the archive unchanged.
 
+When Mara recognises two corrections in the same request, she keeps the cut and asks which change to make. This [local check](server/one-change.js) runs before model inference. It understands some English instruction patterns and short lists. It cannot catch every ambiguous sentence. [Compare two real local models](docs/clarification.md) on synthetic English transcripts, including lists without punctuation.
+
 ## Architecture
 
 ```text
@@ -93,7 +95,7 @@ Caller
       WSS /twilio/relay    signed handshake
         setup             start the fictional bulletin
         interrupt         retain reported spoken prefix, cancel old work
-        prompt            ask configured model for a bounded intent
+        prompt            clarify a compound request or ask the configured model
           story engine    validate one edit against caught words
         text              speak the next canonical bulletin
         end               signed callback, then hang up
@@ -118,6 +120,7 @@ Twilio’s interruption report is treated as a playback-boundary observation. It
 ```sh
 npm run check
 npm test
+node scripts/replay-intents.mjs
 npm run test:browser
 npm run test:static
 ```

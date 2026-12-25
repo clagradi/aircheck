@@ -86,6 +86,10 @@ test('one live local socket processes the heard fragment and respects the turn c
   const first=await reply(ws,{type:'setup',callSid,accountSid:account});
   assert.match(first.token,/ferry leaves/);
   ws.send(JSON.stringify({type:'interrupt',utteranceUntilInterrupt:'At midnight, the last ferry leaves.', durationUntilInterruptMs:1470}));
+  // A compound request is clarified locally without spending the one model
+  // turn or losing the original interruption.
+  const clarify=await reply(ws,{type:'prompt',voicePrompt:'beacon on channel closed',last:true});
+  assert.match(clarify.token,/one correction/i);
   const next=await reply(ws,{type:'prompt',voicePrompt:'Have the boat stay at the pier',last:true});
   assert.match(next.token,/ferry waits/);
   const stop=await reply(ws,{type:'prompt',voicePrompt:'One more',last:true});

@@ -1,5 +1,7 @@
 # Spoken-intent evaluation
 
+See the [second model and clarification experiment](clarification.md) for updated measurements. The original measurements below cover raw inference only.
+
 ## Result and release limit
 
 The adapter now separates the caller's request from game context, uses deterministic sampling, and gives the model explicit examples of negation, cancellation, ambiguity and multiple requested changes. It also supports injected Workers inference without an API key or HTTP endpoint.
@@ -14,7 +16,7 @@ Measured on 25 December 2026 with the already installed Ollama and downloaded Q4
 
 - Model: a local alias of `qwen2.5:1.5b` with temperature 0, an 8192-token context and a 384-token model default. The adapter limits the response to 300 tokens.
 - Model digest: `1cdc31cbc166f2112292dd25bb810ece6510d1a229c77847ab1048bcbbaea457`.
-- Final adapter SHA-256: `57abe6293cf19547cca9612baa7275f5eaeeb0b896261cb0f011c9b83efa9b06`.
+- Measured adapter SHA-256 before a comment-only correction: `57abe6293cf19547cca9612baa7275f5eaeeb0b896261cb0f011c9b83efa9b06`.
 - Loopback listener: `127.0.0.1:11977`.
 
 Check that port 11977 is free before starting a dedicated process; do not terminate another service to reuse it.
@@ -48,7 +50,7 @@ node scripts/intent-eval.mjs --suite holdout --out test-results/intents/holdout.
 node scripts/intent-eval.mjs --suite fresh --out test-results/intents/fresh.json
 ```
 
-The script refuses a non-loopback endpoint, checks that the model already exists, performs one excluded model warm-up, then executes real inferences one at a time. It records model identity, adapter source and hash, human-labelled expectations, raw model output, parsed intent, errors and wall-clock latency. It exits with status **1 when any transcript fails**; the current local model therefore does not pass this evaluation. Stop only the dedicated Ollama process after use.
+The script refuses a non-loopback endpoint, checks that the model already exists, performs one excluded model warm-up, then executes real inferences one at a time. It records model identity, adapter source and hash, synthetic examples with expected intents, raw model output, parsed intent, errors and wall-clock latency. It exits with status **1 when any transcript fails**; the current local model therefore does not pass this evaluation. Stop only the dedicated Ollama process after use.
 
 ## Method and observed timings
 

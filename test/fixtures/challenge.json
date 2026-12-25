@@ -1,0 +1,218 @@
+[
+  [
+    "hold-14",
+    "I caught the bit about the ferry leaving. Set the north channel to clear.",
+    "edit",
+    "channel",
+    "clear"
+  ],
+  [
+    "hold-11",
+    "don't leave the lighthouse off switch it on please",
+    "edit",
+    "light",
+    "on"
+  ],
+  [
+    "hold-30",
+    "Could you change that bit? The one near the end.",
+    "say"
+  ],
+  [
+    "hold-21",
+    "lighthouse on north channel closed please",
+    "say"
+  ],
+  [
+    "hold-06",
+    "Make the ferry leave. Hang on, I meant wait. Just the ferry.",
+    "edit",
+    "ferry",
+    "waits"
+  ],
+  [
+    "hold-24",
+    "Set the north channel clear and make the ferry wait.",
+    "say"
+  ],
+  [
+    "hold-23",
+    "Keep the lighthouse off. Now close the channel too.",
+    "say"
+  ],
+  [
+    "hold-09",
+    "Switch the lighthouse on—no, off, sorry. Off is what I want.",
+    "edit",
+    "light",
+    "off"
+  ],
+  [
+    "hold-18",
+    "Set the north channel clear—wait, no, closed. Closed, please.",
+    "edit",
+    "channel",
+    "closed"
+  ],
+  [
+    "hold-15",
+    "Close the north channel. Sorry, wrong word: make it clear.",
+    "edit",
+    "channel",
+    "clear"
+  ],
+  [
+    "hold-29",
+    "Actually, never mind. Cancel what I was about to say.",
+    "say"
+  ],
+  [
+    "hold-04",
+    "The north channel is clear, got it. Change the ferry so it waits.",
+    "edit",
+    "ferry",
+    "waits"
+  ],
+  [
+    "hold-22",
+    "Keep the ferry leaving, and switch the lighthouse on.",
+    "say"
+  ],
+  [
+    "hold-08",
+    "You said the last ferry leaves at midnight. Turn the lighthouse off, please.",
+    "edit",
+    "light",
+    "off"
+  ],
+  [
+    "hold-19",
+    "Have the ferry wait and turn the lighthouse on.",
+    "say"
+  ],
+  [
+    "hold-34",
+    "Start my whole attempt over from the beginning. Reset all my choices.",
+    "reset"
+  ],
+  [
+    "hold-31",
+    "Wait, I want it different, but I'm not sure which detail yet.",
+    "say"
+  ],
+  [
+    "hold-28",
+    "Don't let the ferry leave; have it wait. Also, keep the north channel clear.",
+    "say"
+  ],
+  [
+    "hold-12",
+    "Uh, lighthouse off. Actually, change that to on.",
+    "edit",
+    "light",
+    "on"
+  ],
+  [
+    "hold-01",
+    "Keep the last ferry leaving at midnight, please.",
+    "edit",
+    "ferry",
+    "leaves"
+  ],
+  [
+    "hold-35",
+    "Could you read that whole broadcast again?",
+    "replay"
+  ],
+  [
+    "hold-03",
+    "Have the ferry wait—oh, sorry, I mean have it leave. That's my final choice.",
+    "edit",
+    "ferry",
+    "leaves"
+  ],
+  [
+    "hold-32",
+    "Can I change two details in one call, or just one?",
+    "hint"
+  ],
+  [
+    "hold-27",
+    "Have the ferry wait, turn the lighthouse on, close the north channel.",
+    "say"
+  ],
+  [
+    "hold-02",
+    "I heard the lighthouse is off. For the ferry, make it leave, not wait.",
+    "edit",
+    "ferry",
+    "leaves"
+  ],
+  [
+    "hold-16",
+    "The lighthouse is off, I heard that. Close the north channel, please.",
+    "edit",
+    "channel",
+    "closed"
+  ],
+  [
+    "hold-25",
+    "Ferry waits. Light on. That's what I want.",
+    "say"
+  ],
+  [
+    "hold-26",
+    "First turn the lighthouse on. After that, close the north channel.",
+    "say"
+  ],
+  [
+    "hold-10",
+    "The channel was clear in that bulletin. Please turn the lighthouse on.",
+    "edit",
+    "light",
+    "on"
+  ],
+  [
+    "hold-13",
+    "Please keep the north channel clear.",
+    "edit",
+    "channel",
+    "clear"
+  ],
+  [
+    "hold-36",
+    "Sorry, I missed it. Replay the bulletin, please.",
+    "replay"
+  ],
+  [
+    "hold-07",
+    "Keep the lighthouse off. That's the detail I'm choosing.",
+    "edit",
+    "light",
+    "off"
+  ],
+  [
+    "hold-17",
+    "Not clear, please. Mark the north channel closed.",
+    "edit",
+    "channel",
+    "closed"
+  ],
+  [
+    "hold-05",
+    "No, don't send the last ferry off. Have it wait.",
+    "edit",
+    "ferry",
+    "waits"
+  ],
+  [
+    "hold-33",
+    "What are the rules for this puzzle again?",
+    "hint"
+  ],
+  [
+    "hold-20",
+    "Close the north channel, then have the ferry wait.",
+    "say"
+  ]
+]

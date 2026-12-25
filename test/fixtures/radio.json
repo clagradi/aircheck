@@ -1,0 +1,146 @@
+[
+  [
+    "radio-08",
+    "switch the lighthouse on please have the ferry wait as well",
+    "say"
+  ],
+  [
+    "radio-20",
+    "i caught the part about the north channel being clear turn the lighthouse on please",
+    "edit",
+    "light",
+    "on"
+  ],
+  [
+    "radio-09",
+    "have the ferry wait close the north channel turn the lighthouse on",
+    "say"
+  ],
+  [
+    "radio-18",
+    "you said the north channel is clear set the lighthouse to off please",
+    "edit",
+    "light",
+    "off"
+  ],
+  [
+    "radio-15",
+    "the bit about the lighthouse being off came through please have the ferry wait",
+    "edit",
+    "ferry",
+    "waits"
+  ],
+  [
+    "radio-07",
+    "please make the ferry wait then turn the lighthouse on",
+    "say"
+  ],
+  [
+    "radio-06",
+    "north channel closed and lighthouse on",
+    "say"
+  ],
+  [
+    "radio-03",
+    "ferry waits and north channel closed",
+    "say"
+  ],
+  [
+    "radio-21",
+    "i heard the lighthouse is off please keep the north channel clear",
+    "edit",
+    "channel",
+    "clear"
+  ],
+  [
+    "radio-05",
+    "lighthouse on north channel closed",
+    "say"
+  ],
+  [
+    "radio-11",
+    "turn the lighthouse on and close the north channel please",
+    "say"
+  ],
+  [
+    "radio-16",
+    "i caught the north channel being clear change the ferry to wait please",
+    "edit",
+    "ferry",
+    "waits"
+  ],
+  [
+    "radio-14",
+    "you said the north channel is clear make the ferry leave please",
+    "edit",
+    "ferry",
+    "leaves"
+  ],
+  [
+    "radio-22",
+    "you said the ferry leaves at midnight set the north channel to clear please",
+    "edit",
+    "channel",
+    "clear"
+  ],
+  [
+    "radio-04",
+    "north channel closed ferry waits",
+    "say"
+  ],
+  [
+    "radio-23",
+    "the lighthouse being off came through please mark the north channel closed",
+    "edit",
+    "channel",
+    "closed"
+  ],
+  [
+    "radio-01",
+    "ferry waits lighthouse on please",
+    "say"
+  ],
+  [
+    "radio-17",
+    "i heard the ferry leaves at midnight please keep the lighthouse off",
+    "edit",
+    "light",
+    "off"
+  ],
+  [
+    "radio-10",
+    "close the north channel and make the ferry wait please",
+    "say"
+  ],
+  [
+    "radio-13",
+    "i heard that the lighthouse is off please set the ferry to leave",
+    "edit",
+    "ferry",
+    "leaves"
+  ],
+  [
+    "radio-19",
+    "the ferry leaving at midnight came through fine please switch the lighthouse on",
+    "edit",
+    "light",
+    "on"
+  ],
+  [
+    "radio-24",
+    "i heard the ferry leaves at midnight please close the north channel",
+    "edit",
+    "channel",
+    "closed"
+  ],
+  [
+    "radio-12",
+    "close the north channel then switch the lighthouse on then have the ferry wait",
+    "say"
+  ],
+  [
+    "radio-02",
+    "lighthouse on ferry waits please",
+    "say"
+  ]
+]

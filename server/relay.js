@@ -1,5 +1,6 @@
 import { AircheckGame } from '../shared/game.js';
 import { inferIntent } from './ai.js';
+import { oneChangePrompt } from './one-change.js';
 
 export class RelaySession {
   constructor({ send, config, onEnd = () => {}, now = Date.now, intentFn = inferIntent }) {
@@ -66,7 +67,7 @@ export class RelaySession {
     this.abort = controller;
     const start = this.now();
     try {
-      const intent = await this.intentFn(input, this.game, this.config, controller.signal);
+      const intent = oneChangePrompt(input) ?? await this.intentFn(input, this.game, this.config, controller.signal);
       if (this.closed || generation !== this.generation) return;
       this.game.record('response', 'The reply was prepared.', { responseMs: this.now() - start });
       if (intent.action === 'reset') this.game = new AircheckGame({ now: this.now });

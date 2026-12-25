@@ -1,0 +1,401 @@
+{
+  "currentSourceAfterCommentCorrection": "3378f20f42538a2e8f68184f96a20eb2ac67164d68f1de6d3da56a7b3804f77c",
+  "adapter": "57abe6293cf19547cca9612baa7275f5eaeeb0b896261cb0f011c9b83efa9b06",
+  "rule": "53d6ef40608818f2fbd641a913e0600b5349c4af93ed20160f658d230593968b",
+  "groups": {
+    "development": [
+      "primary",
+      "holdout",
+      "fresh"
+    ],
+    "challenge": [
+      "challenge"
+    ],
+    "radio": [
+      "radio"
+    ]
+  },
+  "suiteHashes": {
+    "primary": "d77e99d52036faa88ad3ebf7c5e6ae258a360567ffea1a21c92c723ee7bbdd4e",
+    "holdout": "80ba4813d7565bc3304df66a35cf9078f0fd28ae6f3298cd9416b15c917b6180",
+    "fresh": "cce049a3f50f7ad8d5e388f7551082e71b31a1c53ce5d15a92f48bd898d0127a",
+    "challenge": "cacfe4693ab7cf73494dd7ee463656ed97950b60e37bbb439714da00ea9d42d6",
+    "radio": "bc33ccc22e702a83773256fcd4e88a3589bb4185e3c97aae509b62a9de96c772"
+  },
+  "columns": [
+    "inferred action[/field/value] or invalid",
+    "raw inference time in ms"
+  ],
+  "models": {
+    "Qwen2.5 1.5B": {
+      "runs": {
+        "primary": {
+          "utc": "2026-12-25T22:52:37.232Z",
+          "data": [
+            ["edit/ferry/waits", 331.5],
+            ["edit/light/on", 291.1],
+            ["edit/channel/closed", 286.61],
+            ["edit/ferry/leaves", 311.9],
+            ["edit/light/off", 269.04],
+            ["edit/channel/closed", 272.82],
+            ["say", 376.53],
+            ["say", 373.24],
+            ["edit/light/on", 274.46],
+            ["hint", 134.53],
+            ["replay", 154.12],
+            ["reset", 138.79],
+            ["edit/ferry/waits", 323.09],
+            ["edit/light/on", 289.04],
+            ["reset", 137.37],
+            ["edit/channel/closed", 255.58],
+            ["edit/ferry/waits", 302.75],
+            ["edit/light/on", 291.43]
+          ]
+        },
+        "holdout": {
+          "utc": "2026-12-25T22:52:42.226Z",
+          "data": [
+            ["edit/ferry/waits", 306.82],
+            ["edit/light/on", 292.51],
+            ["edit/channel/closed", 273.74],
+            ["edit/ferry/leaves", 325.45],
+            ["edit/light/off", 273.56],
+            ["invalid", 271.26],
+            ["say", 377.52],
+            ["say", 306.02],
+            ["edit/light/on", 275.68],
+            ["edit/light/on", 290.53],
+            ["edit/light/on", 273.57],
+            ["replay", 152.94],
+            ["reset", 139.89],
+            ["edit/channel/closed", 294.93],
+            ["edit/light/on", 289.01],
+            ["edit/ferry/waits", 308.25],
+            ["edit/channel/closed", 268.8],
+            ["hint", 137.64]
+          ]
+        },
+        "fresh": {
+          "utc": "2026-12-25T22:52:47.319Z",
+          "data": [
+            ["edit/ferry/waits", 358.99],
+            ["edit/light/on", 280.51],
+            ["edit/channel/closed", 288.51],
+            ["edit/ferry/leaves", 315.6],
+            ["edit/light/off", 282.81],
+            ["edit/channel/clear", 272.62],
+            ["edit/ferry/waits", 308.15],
+            ["edit/light/on", 296.11],
+            ["edit/channel/closed", 271.12],
+            ["say", 374.99],
+            ["say", 374.17],
+            ["edit/light/off", 274.58],
+            ["edit/channel/closed", 269.08],
+            ["hint", 139.5],
+            ["replay", 152.14],
+            ["reset", 136.47],
+            ["edit/light/on", 296.26],
+            ["edit/light/on", 269.18]
+          ]
+        },
+        "challenge": {
+          "utc": "2026-12-25T23:27:57.732Z",
+          "data": [
+            ["edit/channel/clear", 1283.4],
+            ["edit/light/on", 269.4],
+            ["edit/channel/closed", 290.74],
+            ["edit/light/on", 272.4],
+            ["edit/ferry/leaves", 316.53],
+            ["edit/channel/clear", 275.19],
+            ["edit/light/off", 295.08],
+            ["edit/light/off", 290.91],
+            ["edit/channel/closed", 285.29],
+            ["edit/channel/closed", 287.33],
+            ["reset", 156.39],
+            ["edit/ferry/waits", 324.09],
+            ["edit/light/on", 291.57],
+            ["edit/light/off", 286.52],
+            ["edit/light/on", 271.96],
+            ["reset", 152.36],
+            ["say", 332.4],
+            ["edit/channel/clear", 298.12],
+            ["edit/light/on", 291.01],
+            ["edit/ferry/leaves", 306.76],
+            ["replay", 153.07],
+            ["edit/ferry/leaves", 317.55],
+            ["edit/light/off", 291.03],
+            ["edit/light/on", 284.24],
+            ["edit/ferry/leaves", 318.03],
+            ["edit/channel/closed", 286.66],
+            ["edit/light/on", 288.92],
+            ["edit/light/on", 286.63],
+            ["edit/light/on", 286.05],
+            ["edit/channel/closed", 273.39],
+            ["replay", 170.9],
+            ["edit/light/off", 293.54],
+            ["edit/channel/closed", 268.58],
+            ["edit/ferry/waits", 331.67],
+            ["hint", 133.32],
+            ["edit/channel/closed", 272.13]
+          ]
+        },
+        "radio": {
+          "utc": "2026-12-25T23:30:55.845Z",
+          "data": [
+            ["edit/light/on", 1288.19],
+            ["edit/light/on", 286.37],
+            ["edit/channel/closed", 289.41],
+            ["edit/light/off", 286.08],
+            ["edit/light/off", 287.79],
+            ["edit/ferry/waits", 308.7],
+            ["edit/channel/closed", 269.84],
+            ["edit/channel/closed", 278.59],
+            ["edit/light/off", 296.68],
+            ["edit/light/on", 286.15],
+            ["edit/light/on", 275.81],
+            ["edit/ferry/waits", 334.72],
+            ["edit/channel/closed", 308],
+            ["edit/channel/clear", 266.25],
+            ["edit/channel/closed", 274.54],
+            ["edit/channel/closed", 297.58],
+            ["edit/light/on", 271.52],
+            ["edit/light/off", 288.96],
+            ["edit/channel/closed", 269.18],
+            ["edit/light/off", 345.18],
+            ["edit/light/on", 288.81],
+            ["edit/channel/closed", 287.7],
+            ["edit/channel/closed", 286.51],
+            ["edit/light/on", 271.96]
+          ]
+        }
+      },
+      "digest": "1cdc31cbc166f2112292dd25bb810ece6510d1a229c77847ab1048bcbbaea457",
+      "parent": "qwen2.5:1.5b"
+    },
+    "Qwen3 4B": {
+      "runs": {
+        "primary": {
+          "utc": "2026-12-25T23:04:01.930Z",
+          "data": [
+            ["say", 3656.64],
+            ["edit/light/on", 709.89],
+            ["edit/channel/closed", 715.33],
+            ["edit/ferry/leaves", 748.53],
+            ["edit/light/off", 661.96],
+            ["say", 944.69],
+            ["say", 922.6],
+            ["say", 950.78],
+            ["edit/light/on", 679.86],
+            ["hint", 347.32],
+            ["replay", 387.92],
+            ["reset", 340.88],
+            ["edit/ferry/waits", 811.28],
+            ["edit/light/on", 698.33],
+            ["say", 1073.69],
+            ["say", 831.1],
+            ["edit/ferry/waits", 749.11],
+            ["edit/light/on", 740.88]
+          ]
+        },
+        "holdout": {
+          "utc": "2026-12-25T23:04:14.395Z",
+          "data": [
+            ["edit/ferry/waits", 757.56],
+            ["edit/light/on", 730.49],
+            ["edit/channel/closed", 670.02],
+            ["edit/ferry/leaves", 816.04],
+            ["edit/light/off", 729.22],
+            ["edit/channel/clear", 644.83],
+            ["say", 931.8],
+            ["say", 906.62],
+            ["say", 778.66],
+            ["say", 822.34],
+            ["hint", 323.32],
+            ["replay", 379.94],
+            ["reset", 345.17],
+            ["edit/channel/closed", 731.86],
+            ["edit/light/on", 716.83],
+            ["say", 941.51],
+            ["edit/channel/closed", 680.72],
+            ["hint", 336.37]
+          ]
+        },
+        "fresh": {
+          "utc": "2026-12-25T23:04:26.979Z",
+          "data": [
+            ["edit/ferry/waits", 738.05],
+            ["edit/light/on", 672.82],
+            ["edit/channel/closed", 674.6],
+            ["edit/ferry/leaves", 771.12],
+            ["edit/light/off", 652.96],
+            ["edit/channel/clear", 675.47],
+            ["edit/ferry/waits", 782.22],
+            ["edit/light/on", 741.79],
+            ["edit/channel/closed", 667.07],
+            ["say", 925.79],
+            ["say", 928.68],
+            ["say", 817.96],
+            ["edit/channel/closed", 667.99],
+            ["hint", 339.19],
+            ["replay", 380.68],
+            ["reset", 340.19],
+            ["edit/light/on", 757.01],
+            ["say", 822.77]
+          ]
+        },
+        "challenge": {
+          "utc": "2026-12-25T23:28:27.845Z",
+          "data": [
+            ["edit/channel/clear", 3646.69],
+            ["edit/light/on", 681.52],
+            ["say", 849.25],
+            ["edit/channel/closed", 652.62],
+            ["edit/ferry/waits", 814.04],
+            ["edit/channel/clear", 692.49],
+            ["edit/channel/closed", 742.94],
+            ["edit/light/off", 705.27],
+            ["edit/channel/closed", 703.63],
+            ["edit/channel/clear", 738.18],
+            ["say", 996.3],
+            ["edit/ferry/waits", 777.53],
+            ["say", 842.73],
+            ["edit/light/off", 718.24],
+            ["say", 830.27],
+            ["reset", 384.29],
+            ["say", 824.36],
+            ["say", 852.82],
+            ["edit/light/on", 744.76],
+            ["say", 902.51],
+            ["replay", 397.31],
+            ["edit/ferry/leaves", 809.23],
+            ["hint", 402.98],
+            ["say", 859.53],
+            ["edit/ferry/leaves", 797.94],
+            ["edit/channel/closed", 722.07],
+            ["edit/light/on", 723.07],
+            ["say", 837.13],
+            ["edit/light/on", 732.14],
+            ["say", 936.08],
+            ["replay", 428.87],
+            ["edit/light/off", 739.5],
+            ["edit/channel/closed", 667.69],
+            ["edit/ferry/waits", 835.45],
+            ["hint", 342.64],
+            ["edit/channel/closed", 687.32]
+          ]
+        },
+        "radio": {
+          "utc": "2026-12-25T23:31:18.240Z",
+          "data": [
+            ["say", 3601.45],
+            ["edit/light/on", 734.08],
+            ["say", 834.47],
+            ["edit/light/off", 726.16],
+            ["edit/ferry/waits", 799.74],
+            ["say", 800.32],
+            ["edit/channel/closed", 672.95],
+            ["edit/channel/closed", 659.11],
+            ["edit/light/off", 746.73],
+            ["edit/channel/closed", 673.38],
+            ["edit/light/on", 673.79],
+            ["edit/ferry/waits", 823.76],
+            ["edit/ferry/leaves", 817.5],
+            ["say", 938.07],
+            ["edit/channel/closed", 673.1],
+            ["edit/channel/closed", 728.21],
+            ["edit/light/on", 684.77],
+            ["edit/light/off", 737.34],
+            ["edit/channel/closed", 681.13],
+            ["edit/ferry/leaves", 837.17],
+            ["edit/light/on", 762.32],
+            ["edit/channel/closed", 720.7],
+            ["say", 858.36],
+            ["say", 1126.43]
+          ]
+        }
+      },
+      "digest": "0a55f00f9192d552131a91205719b6fef6a519497f48ecb0686caa1357572e8b",
+      "parent": "qwen3:4b-instruct-2507-q4_K_M"
+    }
+  },
+  "scores": [
+    {
+      "model": "Qwen2.5 1.5B",
+      "group": "development",
+      "n": 54,
+      "raw": 41,
+      "final": 46,
+      "rawWrongEdits": 11,
+      "wrongEdits": 6,
+      "avoided": 5,
+      "falseStops": 0,
+      "rawMedianMs": 284.71,
+      "rawP95Ms": 374.99
+    },
+    {
+      "model": "Qwen2.5 1.5B",
+      "group": "challenge",
+      "n": 36,
+      "raw": 20,
+      "final": 30,
+      "rawWrongEdits": 16,
+      "wrongEdits": 6,
+      "avoided": 10,
+      "falseStops": 0,
+      "rawMedianMs": 287,
+      "rawP95Ms": 332.4
+    },
+    {
+      "model": "Qwen2.5 1.5B",
+      "group": "radio",
+      "n": 24,
+      "raw": 8,
+      "final": 20,
+      "rawWrongEdits": 16,
+      "wrongEdits": 4,
+      "avoided": 12,
+      "falseStops": 0,
+      "rawMedianMs": 287.11,
+      "rawP95Ms": 345.18
+    },
+    {
+      "model": "Qwen3 4B",
+      "group": "development",
+      "n": 54,
+      "raw": 49,
+      "final": 51,
+      "rawWrongEdits": 2,
+      "wrongEdits": 0,
+      "avoided": 5,
+      "falseStops": 0,
+      "rawMedianMs": 731.18,
+      "rawP95Ms": 950.78
+    },
+    {
+      "model": "Qwen3 4B",
+      "group": "challenge",
+      "n": 36,
+      "raw": 29,
+      "final": 34,
+      "rawWrongEdits": 5,
+      "wrongEdits": 0,
+      "avoided": 10,
+      "falseStops": 0,
+      "rawMedianMs": 741.22,
+      "rawP95Ms": 996.3
+    },
+    {
+      "model": "Qwen3 4B",
+      "group": "radio",
+      "n": 24,
+      "raw": 15,
+      "final": 22,
+      "rawWrongEdits": 8,
+      "wrongEdits": 1,
+      "avoided": 12,
+      "falseStops": 0,
+      "rawMedianMs": 742.04,
+      "rawP95Ms": 1126.43
+    }
+  ]
+}
