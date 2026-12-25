@@ -3,9 +3,9 @@ import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import twilio from 'twilio';
+import { twilioSignatureValid, relayResponse } from './phone.js';
 import { WebSocketServer } from 'ws';
-import { AircheckGame, INTRO, scriptedIntent } from '../shared/game.js';
+import { AircheckGame, scriptedIntent } from '../shared/game.js';
 import { modelConfigured } from './ai.js';
 import { RelaySession } from './relay.js';
 
@@ -28,14 +28,7 @@ export function configFromEnv(env = process.env) {
   };
 }
 
-export function twilioSignatureValid(config, signature, requestPath, params = {}, websocket = false) {
-  if (!config.authToken || !config.publicBase || typeof signature !== 'string') return false;
-  const url = `${config.publicBase}${requestPath}`;
-  // The HTTP upgrade can be signed using its HTTPS request URL or the WSS
-  // address configured in TwiML. Both candidates are fixed to our own origin.
-  const urls = websocket ? [url, url.replace(/^https:/, 'wss:')] : [url];
-  return urls.some(candidate => twilio.validateRequest(config.authToken, signature, candidate, params));
-}
+export { twilioSignatureValid };
 
 export function createAircheckServer(config = configFromEnv()) {
   const app = express();
@@ -106,22 +99,11 @@ export function createAircheckServer(config = configFromEnv()) {
   };
   app.post('/twilio/voice', authenticate, (req, res) => {
     resetDay();
-    const voice = new twilio.twiml.VoiceResponse();
-    if (!liveReady() || calls.size >= config.maxConcurrentCalls || dailyCalls >= config.maxDailyCalls) {
-      voice.say('The archive is off air. Please try again later.');
-      voice.hangup();
-    } else {
-      voice.connect({ action: `${config.publicBase}/twilio/end`, method: 'POST' }).conversationRelay({
-        url: `${config.publicBase.replace(/^https:/, 'wss:')}/twilio/relay`, language: 'en-US', ttsProvider: config.ttsProvider, voice: config.ttsVoice,
-        welcomeGreeting: INTRO, welcomeGreetingInterruptible: 'none', interruptible: 'speech', interruptSensitivity: 'medium', dtmfDetection: true,
-      });
-    }
-    res.type('text/xml').send(voice.toString());
+    const busy = !liveReady() || calls.size >= config.maxConcurrentCalls || dailyCalls >= config.maxDailyCalls;
+    res.type('text/xml').send(relayResponse(config, busy ? 'busy' : 'connect'));
   });
   app.post('/twilio/end', authenticate, (req, res) => {
-    const voice = new twilio.twiml.VoiceResponse();
-    voice.hangup();
-    res.type('text/xml').send(voice.toString());
+    res.type('text/xml').send(relayResponse(config, 'end'));
   });
 
   app.use(express.static(path.join(ROOT, 'public'), { maxAge: 0 }));

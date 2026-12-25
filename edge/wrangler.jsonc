@@ -1,0 +1,21 @@
+{
+  "name": "aircheck-midnight",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [{ "name": "STATION", "class_name": "Station" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Station"] }],
+  "vars": {
+    "MAX_CONCURRENT_CALLS": "2",
+    "MAX_DAILY_CALLS": "6",
+    "MAX_TOTAL_CALLS": "10",
+    "MAX_CALL_SECONDS": "180",
+    "MAX_DAILY_TURNS": "40"
+  }
+}

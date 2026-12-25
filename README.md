@@ -52,7 +52,16 @@ The static simulation imports `shared/game.js` and `shared/rehearsal.js` in the 
 
 The Node version keeps its existing API behaviour. Its calls and model integration run on a separate server. Publishing the static simulation does not enable a telephone number.
 
-## Configure a phone call
+## Choose a telephone host
+
+The static site and the phone line are independent. There are two ways to run the same game and Twilio protocol.
+
+- **Node server** with an OpenAI-compatible or Anthropic model, described below.
+- **[Cloudflare Worker](edge/README.md)** with a Workers AI binding and shared SQLite call limits. The Worker can be tested entirely offline after dependency installation. It has not been deployed to a telephone line.
+
+[Spoken-intent evaluation](docs/intent-evaluation.md) includes the raw test phrases in the accompanying script, measured local-model timings and failures. The 1.5B model misread eleven requests as changes, so it is not the phone default.
+
+## Configure a phone call on Node
 
 The following steps require the owner’s Twilio account and authorized AI provider. This package never places outbound calls.
 
@@ -98,7 +107,7 @@ Browser rehearsal
 
 ### Limits and data
 
-Default phone limits are four minutes, 40 completed caller turns, two concurrent calls and 30 calls per UTC day. They are in-memory limits for a single server process and reset on process restart. They do not replace Twilio account-level spending limits. A multi-instance deployment needs shared counters.
+Default Node phone limits are four minutes, 40 completed caller turns, two concurrent calls and 30 calls per UTC day. They are in-memory limits for a single server process and reset on process restart. They do not replace Twilio account-level spending limits. A multi-instance deployment needs shared counters.
 
 The public browser API is rate-limited and stores at most 1,000 synthetic sessions, with expiry after an hour of inactivity. It never invokes the AI provider. Real call state is private to the WebSocket session. The app ignores caller phone numbers and does not persist recordings or transcripts. The selected speech and AI providers still process the live call under their own settings and terms.
 
