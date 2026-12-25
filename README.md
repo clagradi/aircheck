@@ -17,7 +17,9 @@ The playable slice has three changes. The last ferry must wait, the lighthouse m
 - Automated game, transport, HTTP, WebSocket, browser and accessibility checks with synthetic data.
 - Live telephone service requires a configured Twilio number, a WebSocket host and an authorized model provider. A real telephone call has not been verified.
 
-The browser rehearsal is explicitly labelled as scripted. Its word timing and tape display are illustrative. The display is derived from the bulletin's words and is not an audio waveform or a transcription. Only played words can be selected. Striped markers record earlier corrections, and the marker list identifies a correction lost by making a shorter cut. Optional speech uses an available on-device English voice. The game never requests microphone access. The tape texture is original procedural noise with no music or third-party audio.
+Turn on **Hear Mara** before starting. The game stitches together three sentences from a single studio recording to match your choices, then plays a countdown. Cutting during the countdown catches the whole bulletin. All eight versions use the same voice, and no new speech has to be generated while you play.
+
+The 270 KiB [AI voice recording](public/mara.mp3) was created for this game with Sound (VoiceCaster). The browser downloads it only on request. The [word markers](public/tape.js) use Web Audio time. They are hand-aligned estimates, and the tape graphic represents the words. Silent mode has its own caption clock. A device-local English voice can read hints when available. The optional tape texture is procedural noise. The browser never requests microphone access.
 
 ## Run locally
 

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'dist');
-const types = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.html': 'text/html' };
+const types = { '.mp3': 'audio/mpeg', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.html': 'text/html' };
 createServer(async (req, res) => {
   const raw = req.url.split('?')[0];
   if (!raw.startsWith('/aircheck/') || raw.includes('%') || raw.includes('..') || raw.includes('\\')) {
@@ -12,7 +12,7 @@ createServer(async (req, res) => {
     return;
   }
   const relative = raw.slice('/aircheck/'.length) || 'index.html';
-  if (!['index.html', 'app.js', 'style.css', 'icon.svg', 'shared/game.js', 'shared/rehearsal.js', 'LICENSE'].includes(relative)) {
+  if (!['index.html', 'app.js', 'tape.js', 'mara.mp3', 'style.css', 'icon.svg', 'shared/game.js', 'shared/rehearsal.js', 'LICENSE'].includes(relative)) {
     res.writeHead(404).end();
     return;
   }

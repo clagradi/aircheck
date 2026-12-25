@@ -5,7 +5,7 @@ import path from 'node:path';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const out = path.join(root, 'dist');
 await mkdir(out, { recursive: true });
-for (const name of ['app.js', 'style.css', 'icon.svg']) {
+for (const name of ['app.js', 'tape.js', 'mara.mp3', 'style.css', 'icon.svg']) {
   await cp(path.join(root, 'public', name), path.join(out, name));
 }
 await mkdir(path.join(out, 'shared'), { recursive: true });

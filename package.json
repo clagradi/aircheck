@@ -12,7 +12,7 @@
     "start": "node --env-file-if-exists=.env server/index.js",
     "dev": "node --watch --env-file-if-exists=.env server/index.js",
     "test": "node --test test/*.test.js",
-    "check": "node --check server/index.js && node --check server/ai.js && node --check server/relay.js && node --check shared/game.js && node --check public/app.js && node --check shared/rehearsal.js && node --check scripts/build.js && node --check scripts/serve-static.js",
+    "check": "node --check server/index.js && node --check server/ai.js && node --check server/relay.js && node --check shared/game.js && node --check public/app.js && node --check public/tape.js && node --check shared/rehearsal.js && node --check scripts/build.js && node --check scripts/serve-static.js",
     "test:browser": "playwright test",
     "test:static": "npm run build && AIRCHECK_STATIC=1 playwright test"
   },
