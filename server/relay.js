@@ -1,0 +1,105 @@
+import { AircheckGame } from '../shared/game.js';
+import { inferIntent } from './ai.js';
+
+export class RelaySession {
+  constructor({ send, config, onEnd = () => {}, now = Date.now, intentFn = inferIntent }) {
+    this.send = send;
+    this.config = config;
+    this.onEnd = onEnd;
+    this.now = now;
+    this.intentFn = intentFn;
+    this.game = new AircheckGame({ now });
+    this.generation = 0;
+    this.abort = null;
+    this.ready = false;
+    this.closed = false;
+    this.turnCount = 0;
+  }
+
+  text(value) {
+    if (!this.closed) this.send({ type: 'text', token: value, last: true, interruptible: true, preemptible: true });
+  }
+
+  cancel() {
+    this.generation += 1;
+    this.abort?.abort();
+    this.abort = null;
+  }
+
+  async receive(data) {
+    if (this.closed) return;
+    if (data.type === 'setup') {
+      if (this.ready) return;
+      if (typeof data.callSid !== 'string' || !/^CA[a-fA-F0-9]{32}$/.test(data.callSid)) throw new Error('Invalid setup.');
+      this.ready = true;
+      this.text(this.game.broadcast());
+      return;
+    }
+    if (!this.ready) throw new Error('Setup must arrive first.');
+    if (data.type === 'interrupt') {
+      this.cancel();
+      return this.game.interrupt(data.utteranceUntilInterrupt, data.durationUntilInterruptMs, 'Twilio-reported playback');
+    }
+    if (data.type === 'dtmf') {
+      this.cancel();
+      if (data.digit === '#') return this.end('caller-ended');
+      if (data.digit === '1') return this.text(this.game.broadcast());
+      if (data.digit === '2') return this.text(this.game.speak(this.game.hint()));
+      if (data.digit === '0') {
+        this.game = new AircheckGame({ now: this.now });
+        return this.text(this.game.broadcast());
+      }
+      return;
+    }
+    if (data.type === 'error') {
+      this.game.record('transport-error', 'The voice connection reported an error.');
+      return;
+    }
+    if (data.type !== 'prompt' || data.last !== true) return;
+    const input = String(data.voicePrompt ?? '').trim().slice(0, 1000);
+    if (!input) return;
+    this.turnCount += 1;
+    if (this.turnCount > 40) return this.end('turn-limit');
+    this.cancel();
+    const generation = this.generation;
+    const controller = new AbortController();
+    this.abort = controller;
+    const start = this.now();
+    try {
+      const intent = await this.intentFn(input, this.game, this.config, controller.signal);
+      if (this.closed || generation !== this.generation) return;
+      this.game.record('response', 'The reply was prepared.', { responseMs: this.now() - start });
+      if (intent.action === 'reset') this.game = new AircheckGame({ now: this.now });
+      if (intent.action === 'edit') {
+        const result = this.game.edit(intent.field, intent.value);
+        if (!result.ok) return this.text(this.game.speak(result.error));
+        // The entire new bulletin follows the validated change, so the caller
+        // hears its consequence immediately and can interrupt the next loop.
+        const bulletin = this.game.broadcast();
+        return this.text(result.solved ? `${bulletin} The whole fragment survived. For once, midnight passes. Thank you for staying on the line.` : bulletin);
+      }
+      if (intent.action === 'replay' || intent.action === 'reset') return this.text(this.game.broadcast());
+      if (intent.action === 'hint') return this.text(this.game.speak(this.game.hint()));
+      this.text(this.game.speak(intent.reply));
+    } catch (error) {
+      if (this.closed || generation !== this.generation || controller.signal.aborted) return;
+      this.game.record('model-error', 'The AI reply was unavailable. The archive was not changed.');
+      this.text(this.game.speak('The signal faded before I could check that. Your saved fragment is unchanged. Say that again, or press two for a hint.'));
+    } finally {
+      if (this.abort === controller) this.abort = null;
+    }
+  }
+
+  end(reason = 'time-limit') {
+    if (this.closed) return;
+    this.cancel();
+    this.send({ type: 'end', handoffData: JSON.stringify({ reason, solved: this.game.solved, loops: this.game.loop }) });
+    this.closed = true;
+    this.onEnd();
+  }
+
+  close() {
+    this.cancel();
+    this.closed = true;
+  }
+}

@@ -1,0 +1,26 @@
+# Local verification receipt
+
+Verified on 25 December 2026 on the owner’s Mac with Node.js 22.23.4.
+
+| Check | Observed result |
+| --- | --- |
+| `npm run check` | JavaScript syntax checks passed for the server, provider adapter, relay, game and browser code. |
+| `npm test` | 26 tests passed, zero failed. HTTP and AI-provider tests use local stub servers and synthetic credentials. |
+| `npm run test:browser` | Four tests passed against the original Node API. A complete three-correction playthrough, keyboard interruption, rejected edit to an unplayed detail, reset, played-word tape and visible loss of an earlier correction were exercised. |
+| `npm run test:static` | Four tests passed on the actual built files under `/aircheck/`. No API requests were made. Refresh produced a fresh archive with loop 01 and no correction marks. |
+| Automated accessibility | No WCAG A/AA violations reported by axe on desktop and a 390-pixel viewport, including the expanded rules. This does not replace testing with assistive-technology users. |
+| Narrow layout | No horizontal document overflow at 320 pixels. |
+| Production dependency audit | npm reported zero known vulnerabilities on this date. This is a package-registry result, not a complete security audit. |
+| Actual calls and provider inference | Not performed. Twilio and paid model access have not been configured or verified. |
+
+The headless browser used a new temporary profile. The initial accessibility run found one insufficient-contrast label. Its colour was corrected and the accessibility check passed. The checks exercise the rehearsal without contacting paid services.
+
+The package lock pins the installed dependency graph. Its top-level versions at verification were Express 5.3.0, Twilio 5.13.1, ws 8.23.4, Playwright 1.66.1 and axe-playwright 4.14.1.
+
+## Static build and screen evidence
+
+`npm run build` emits an allowlist of eight files, including `.nojekyll` and the MIT license. It includes the same `shared/game.js` story engine used by the server, plus a memory-only scripted controller. The static simulation was served locally from `/aircheck/`, using a separate test browser profile. It did not use the owner's signed-in browser or the phone server.
+
+Screenshots in `test-results/` include `aircheck-ready-3x2.png`, `aircheck-restored-3x2.png` and `aircheck-lost-3x2.png`, each captured directly at 1200 × 800. `aircheck-desktop.png` and `aircheck-mobile.png` show the full page. The 1200 × 800 layout keeps the recorder, timeline, transport and correction input together in view.
+
+The tape display is an illustration of bulletin words, not measured audio. Future words cannot be selected. Prior correction marks remain visible, and lost corrections are labelled LOST with a strike-through. A separate live telephone test remains necessary to verify the Twilio-reported playback boundary.
