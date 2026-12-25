@@ -5,7 +5,7 @@ Verified on 25 December 2026 on the owner’s Mac with Node.js 22.23.4.
 | Check | Observed result |
 | --- | --- |
 | `npm run check` | JavaScript syntax checks passed for the server, provider adapter, relay, game and browser code. |
-| `npm test` | 34 tests passed, zero failed after the phone clarification change. HTTP and AI-provider tests use local stub servers and synthetic credentials. |
+| `npm test` | 39 tests passed, zero failed after the phone sign-off change. HTTP and AI-provider tests use local stub servers and synthetic credentials. |
 | `npm run test:browser` | Four tests passed against the original Node API. A complete three-correction playthrough, keyboard interruption, rejected edit to an unplayed detail, reset, played-word tape and visible loss of an earlier correction were exercised. |
 | `npm run test:static` | Four tests passed on the actual built files under `/aircheck/`. No API requests were made. Refresh produced a fresh archive with loop 01 and no correction marks. |
 | Automated accessibility | No WCAG A/AA violations reported by axe on desktop and a 390-pixel viewport, including the expanded rules. This does not replace testing with assistive-technology users. |
@@ -26,3 +26,10 @@ The package lock pins the installed dependency graph. Its top-level versions at 
 Screenshots in `test-results/` include `aircheck-ready-3x2.png`, `aircheck-restored-3x2.png` and `aircheck-lost-3x2.png`, each captured directly at 1200 × 800. `aircheck-desktop.png` and `aircheck-mobile.png` show the full page. The 1200 × 800 layout keeps the recorder, timeline, transport and correction input together in view.
 
 The tape display is an illustration of bulletin words, not measured audio. Future words cannot be selected. Prior correction marks remain visible, and lost corrections are labelled LOST with a strike-through. A separate live telephone test remains necessary to verify the Twilio-reported playback boundary.
+
+
+## Last-word window, 26 December 2026 in Rome
+
+Five phone tests cover the end of the bulletin. Before the countdown, four failed and one passed. All five pass with the sign-off. The Worker test also checks that the first text frame includes the countdown. Interrupting partway through “clear” cannot solve the last clue. Interrupting during the following countdown preserves the whole bulletin without preserving station copy.
+
+The tests supply synthetic interruption frames to the live application code. They do not measure carrier timing or speech recognition.

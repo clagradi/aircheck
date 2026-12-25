@@ -85,6 +85,7 @@ test('one live local socket processes the heard fragment and respects the turn c
   ws.accept();
   const first=await reply(ws,{type:'setup',callSid,accountSid:account});
   assert.match(first.token,/ferry leaves/);
+  assert.match(first.token,/channel is clear\. Midnight Radio/);
   ws.send(JSON.stringify({type:'interrupt',utteranceUntilInterrupt:'At midnight, the last ferry leaves.', durationUntilInterruptMs:1470}));
   // A compound request is clarified locally without spending the one model
   // turn or losing the original interruption.

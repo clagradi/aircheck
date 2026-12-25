@@ -84,6 +84,8 @@ The `GET /api/status` endpoint distinguishes configuration from live verificatio
 
 Only a cut belonging to the current bulletin can authorize an edit. A partial word cannot authorize changing the whole detail. Unknown facts and invalid model output leave the archive unchanged.
 
+[ConversationRelay reports interruptions during speech](https://www.twilio.com/docs/voice/conversationrelay/websocket-messages#interrupt-message). Without an extra line after “clear”, a player who waited for the final word could miss the opportunity to cut. Mara now counts down on air. Catching any part of that closing line saves only the heard bulletin. The sign-off cannot become a clue. If playback already ended, press 1 to try again.
+
 When Mara recognises two corrections in the same request, she keeps the cut and asks which change to make. This [local check](server/one-change.js) runs before model inference. It understands some English instruction patterns and short lists. It cannot catch every ambiguous sentence. [Compare two real local models](docs/clarification.md) on synthetic English transcripts, including lists without punctuation.
 
 ## Architecture

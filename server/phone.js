@@ -18,7 +18,7 @@ export function relayResponse(config, status) {
   if (status === 'connect') {
     voice.connect({ action: `${config.publicBase}/twilio/end`, method: 'POST' }).conversationRelay({
       url: `${config.publicBase.replace(/^https:/, 'wss:')}/twilio/relay`, language: 'en-US',
-      ttsProvider: config.ttsProvider, voice: config.ttsVoice, welcomeGreeting: INTRO,
+      ttsProvider: config.ttsProvider, voice: config.ttsVoice, welcomeGreeting: INTRO + ' Press one to replay or two for a hint.',
       welcomeGreetingInterruptible: 'none', interruptible: 'speech', interruptSensitivity: 'medium', dtmfDetection: true,
     });
   } else {

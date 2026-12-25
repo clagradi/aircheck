@@ -2,6 +2,20 @@ import { AircheckGame } from '../shared/game.js';
 import { inferIntent } from './ai.js';
 import { oneChangePrompt } from './one-change.js';
 
+// A caller needs time to interrupt after hearing the final word, “clear”.
+// Only a prefix of this exact on-air sign-off may be trimmed from a cut.
+const SIGN_OFF = 'Midnight Radio. The tape rewinds in three, two, one.';
+const REPLAY = ' Press one to replay the bulletin.';
+const words = text => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+function storyPrefix(game, reported) {
+  if (game.lastKind !== 'bulletin' || game.solved || typeof reported !== 'string' || reported.length > 700) return reported;
+  const cut = words(reported);
+  const story = words(game.lastSpeech);
+  if (cut.startsWith(story + ' ') && (story + ' ' + words(SIGN_OFF)).startsWith(cut)) return game.lastSpeech;
+  return reported;
+}
+
 export class RelaySession {
   constructor({ send, config, onEnd = () => {}, now = Date.now, intentFn = inferIntent }) {
     this.send = send;
@@ -21,6 +35,14 @@ export class RelaySession {
     if (!this.closed) this.send({ type: 'text', token: value, last: true, interruptible: true, preemptible: true });
   }
 
+  broadcast() {
+    const story = this.game.broadcast();
+    const ending = this.game.solved
+      ? 'The whole fragment survived. For once, midnight passes. Thank you for staying on the line.'
+      : SIGN_OFF;
+    this.text(story + ' ' + ending);
+  }
+
   cancel() {
     this.generation += 1;
     this.abort?.abort();
@@ -33,22 +55,22 @@ export class RelaySession {
       if (this.ready) return;
       if (typeof data.callSid !== 'string' || !/^CA[a-fA-F0-9]{32}$/.test(data.callSid)) throw new Error('Invalid setup.');
       this.ready = true;
-      this.text(this.game.broadcast());
+      this.broadcast();
       return;
     }
     if (!this.ready) throw new Error('Setup must arrive first.');
     if (data.type === 'interrupt') {
       this.cancel();
-      return this.game.interrupt(data.utteranceUntilInterrupt, data.durationUntilInterruptMs, 'Twilio-reported playback');
+      return this.game.interrupt(storyPrefix(this.game, data.utteranceUntilInterrupt), data.durationUntilInterruptMs, 'Twilio-reported playback');
     }
     if (data.type === 'dtmf') {
       this.cancel();
       if (data.digit === '#') return this.end('caller-ended');
-      if (data.digit === '1') return this.text(this.game.broadcast());
-      if (data.digit === '2') return this.text(this.game.speak(this.game.hint()));
+      if (data.digit === '1') return this.broadcast();
+      if (data.digit === '2') return this.text(this.game.speak(this.game.hint() + REPLAY));
       if (data.digit === '0') {
         this.game = new AircheckGame({ now: this.now });
-        return this.text(this.game.broadcast());
+        return this.broadcast();
       }
       return;
     }
@@ -73,14 +95,11 @@ export class RelaySession {
       if (intent.action === 'reset') this.game = new AircheckGame({ now: this.now });
       if (intent.action === 'edit') {
         const result = this.game.edit(intent.field, intent.value);
-        if (!result.ok) return this.text(this.game.speak(result.error));
-        // The entire new bulletin follows the validated change, so the caller
-        // hears its consequence immediately and can interrupt the next loop.
-        const bulletin = this.game.broadcast();
-        return this.text(result.solved ? `${bulletin} The whole fragment survived. For once, midnight passes. Thank you for staying on the line.` : bulletin);
+        if (!result.ok) return this.text(this.game.speak(result.error + REPLAY));
+        return this.broadcast();
       }
-      if (intent.action === 'replay' || intent.action === 'reset') return this.text(this.game.broadcast());
-      if (intent.action === 'hint') return this.text(this.game.speak(this.game.hint()));
+      if (intent.action === 'replay' || intent.action === 'reset') return this.broadcast();
+      if (intent.action === 'hint') return this.text(this.game.speak(this.game.hint() + REPLAY));
       this.text(this.game.speak(intent.reply));
     } catch (error) {
       if (this.closed || generation !== this.generation || controller.signal.aborted) return;
