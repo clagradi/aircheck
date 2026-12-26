@@ -73,6 +73,10 @@ test('signed webhook returns the right ConversationRelay URL and a finite end ac
   const xml=await a.text();
   assert.match(xml,/wss:\/\/radio\.example\/twilio\/relay/);
   assert.match(xml,/AI announcer in a fictional radio puzzle/);
+  assert.match(xml,/reportInputDuringAgentSpeech="any"/);
+  assert.match(xml,/welcomeGreetingInterruptible="none"/);
+  assert.match(xml,/interruptible="speech"/);
+  assert.match(xml,/dtmfDetection="true"/);
   assert.match(xml,/action="https:\/\/radio\.example\/twilio\/end"/);
   assert.doesNotMatch(xml,/synthetic-only/);
   assert.match(await (await voice(mf,'/twilio/end')).text(),/<Hangup/);

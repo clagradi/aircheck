@@ -22,6 +22,7 @@ export function relayResponse(config, status) {
       // Only names from this fictional broadcast. Never bias the caller toward a winning correction.
       hints: 'Mara,Midnight Radio,last ferry,lighthouse,north channel',
       welcomeGreetingInterruptible: 'none', interruptible: 'speech', interruptSensitivity: 'medium', dtmfDetection: true,
+      reportInputDuringAgentSpeech: 'any',
     });
   } else {
     if (status === 'busy') voice.say('The archive is off air. Please try again later.');

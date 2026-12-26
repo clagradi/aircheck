@@ -42,6 +42,10 @@ test('a signed voice webhook builds the configured WSS path and AI disclosure', 
   assert.match(xml, /ferry waiting, the lighthouse on, and the north channel closed/);
   assert.match(xml, /Interrupt me after a mistake.+Press one to replay or two for a hint/);
   assert.match(xml, /hints="Mara,Midnight Radio,last ferry,lighthouse,north channel"/);
+  assert.match(xml, /reportInputDuringAgentSpeech="any"/);
+  assert.match(xml, /welcomeGreetingInterruptible="none"/);
+  assert.match(xml, /interruptible="speech"/);
+  assert.match(xml, /dtmfDetection="true"/);
   assert.match(xml, /Press one to replay or two for a hint/);
   assert.match(xml, /\/twilio\/end/);
 });

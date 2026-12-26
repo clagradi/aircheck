@@ -5,7 +5,7 @@ Verified on 25–26 December 2026 on the owner’s Mac with Node.js 22.23.4.
 | Check | Observed result |
 | --- | --- |
 | `npm run check` | JavaScript syntax checks passed for the server, provider adapter, relay, game and browser code. |
-| `npm test` | 45 tests passed, including retracted words and misleading model dialogue. HTTP and AI-provider tests use local stub servers and synthetic credentials. |
+| `npm test` | 74 tests passed, including retracted words and misleading model dialogue. HTTP and AI-provider tests use local stub servers and synthetic credentials. |
 | `npm run test:browser` | Eight tests passed against the original Node API. A complete three-correction playthrough, keyboard interruption, rejected edit to an unplayed detail, reset, played-word tape and visible loss of an earlier correction were exercised. |
 | `npm run test:static` | Eight tests passed on the actual built files under `/aircheck/`. No API requests were made. Refresh produced a fresh archive with loop 01 and no correction marks. |
 | Automated accessibility | No WCAG A/AA violations reported by axe on desktop and a 390-pixel viewport, including the expanded rules. This does not replace testing with assistive-technology users. |
@@ -16,6 +16,10 @@ Verified on 25–26 December 2026 on the owner’s Mac with Node.js 22.23.4.
 | [Self-corrections](spoken.md#when-a-caller-changes-their-mind) | 24 new transcripts, raw 13 correct and 9 wrong edits, guarded 19 correct and no wrong edits. On a replay of 228 earlier model decisions, 14 wrong change proposals remain. |
 | Worker | Seven checks in a local Workers runtime with a synthetic inference binding. |
 | Live provider or phone | No Twilio call, paid API or hosted model has been verified. |
+
+Node and Worker webhook contract checks assert `reportInputDuringAgentSpeech="any"`, so TwiML explicitly requests speech and keypad input during TTS. The welcome greeting remains non-interruptible (`welcomeGreetingInterruptible="none"`), but input during that greeting can reach the game and request a reply or replay before it finishes.
+
+These are local TwiML checks, not a live-call receipt. Worker availability remains bounded by its separate persistent limits (six sessions per UTC day and ten lifetime sessions by default); passing tests does not establish an available judging line or end-to-end telephone playback.
 
 The headless browser used a new temporary profile. The initial accessibility run found one insufficient-contrast label. Its colour was corrected and the accessibility check passed. The checks exercise the rehearsal without contacting paid services.
 
