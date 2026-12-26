@@ -74,6 +74,8 @@ test('signed webhook returns the right ConversationRelay URL and a finite end ac
   assert.match(xml,/wss:\/\/radio\.example\/twilio\/relay/);
   assert.match(xml,/AI announcer in a fictional radio puzzle/);
   assert.match(xml,/reportInputDuringAgentSpeech="any"/);
+  assert.match(xml,/partialPrompts="true"/);
+  assert.match(xml,/includeInPrompt="turn-state"/);
   assert.match(xml,/welcomeGreetingInterruptible="none"/);
   assert.match(xml,/interruptible="speech"/);
   assert.match(xml,/dtmfDetection="true"/);
@@ -91,6 +93,12 @@ test('one live local socket processes the heard fragment and respects the turn c
   assert.match(first.token,/ferry leaves/);
   assert.match(first.token,/channel is clear\. Midnight Radio/);
   ws.send(JSON.stringify({type:'interrupt',utteranceUntilInterrupt:'At midnight, the last ferry leaves.', durationUntilInterruptMs:1470}));
+  // Partial speech cannot spend the station's single model turn or the call's
+  // final-prompt allowance, even when there are more than forty partial frames.
+  for (let i=0;i<45;i++) {
+    ws.send(JSON.stringify({type:'prompt',voicePrompt:'',last:false,turnState:'start'}));
+    ws.send(JSON.stringify({type:'prompt',voicePrompt:'Have the boat',last:false,turnState:'interim'}));
+  }
   // A compound request is clarified locally without spending the one model
   // turn or losing the original interruption.
   const clarify=await reply(ws,{type:'prompt',voicePrompt:'beacon on channel closed',last:true});

@@ -101,6 +101,10 @@ The [second input-safety receipt](docs/iteration-26-round2.md) records clause-aw
 
 [ConversationRelay reports interruptions during speech](https://www.twilio.com/docs/voice/conversationrelay/websocket-messages#interrupt-message). Without an extra line after “clear”, a player who waited for the final word could miss the opportunity to cut. Mara now counts down on air. Catching any part of that closing line saves only the heard bulletin. The sign-off cannot become a clue. If playback already ended, press 1 to try again.
 
+A caller can also change their mind **while Mara is silent**. For example, say “Keep the ferry waiting,” then start “Actually, cancel that” before the reply arrives. The first request might finish between the start of the second sentence and its final transcript. AIRCheck requests [turn-state notifications](https://www.twilio.com/docs/voice/conversationrelay/turn-detection) with partial prompts. A received start invalidates pending inference immediately, even when the transcript is empty. The next final sentence can cancel the edit or use the same cut for a different correction. Partial words never count as a command.
+
+[The timing tests](test/relay.test.js) let a simulated model finish after cancellation, including when a newer request is already in flight. They verify the ferry still leaves in loop one after a cancellation. A start received after an edit was committed cannot roll it back. The tests use synthetic messages, so actual speech timing and remote inference billing remain unmeasured.
+
 When Mara recognises two corrections in the same request, she keeps the cut and asks which change to make. This [local check](server/one-change.js) runs before model inference. It understands some English instruction patterns and short lists. It cannot catch every ambiguous sentence. [Compare two real local models](docs/clarification.md) on synthetic English transcripts, including lists without punctuation.
 
 ## Architecture
@@ -112,7 +116,8 @@ Caller
       WSS /twilio/relay    signed handshake
         setup             start the fictional bulletin
         interrupt         retain reported spoken prefix, cancel old work
-        prompt            clarify a compound request or ask the configured model
+        prompt start      invalidate pending inference and preserve the cut
+        prompt final      clarify a compound request or ask the configured model
           story engine    validate one edit against caught words
         text              speak the next canonical bulletin
         end               signed callback, then hang up

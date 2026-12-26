@@ -23,6 +23,7 @@ export function relayResponse(config, status) {
       hints: 'Mara,Midnight Radio,last ferry,lighthouse,north channel',
       welcomeGreetingInterruptible: 'none', interruptible: 'speech', interruptSensitivity: 'medium', dtmfDetection: true,
       reportInputDuringAgentSpeech: 'any',
+      partialPrompts: true, includeInPrompt: 'turn-state',
     });
   } else {
     if (status === 'busy') voice.say('The archive is off air. Please try again later.');

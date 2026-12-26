@@ -95,6 +95,13 @@ export class RelaySession {
       // call. Do not retry the same invalid frame or leave inference running.
       return this.end('transport-error');
     }
+    // A caller can resume speaking while the model is silent: no TTS is playing
+    // to produce an interrupt. A turn start only revokes the pending inference;
+    // it does not spend a turn, interpret partial words or replace the saved cut.
+    if (data.type === 'prompt' && data.last === false && data.turnState === 'start') {
+      if (this.abort) this.cancel();
+      return;
+    }
     if (data.type !== 'prompt' || data.last !== true) return;
     const input = String(data.voicePrompt ?? '').trim().slice(0, 1000);
     if (!input) return;
