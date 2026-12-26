@@ -1,0 +1,51 @@
+[
+  {
+    "id": 1,
+    "source": "Wait, hold the ferry and turn on the lighthouse.",
+    "from": 0,
+    "to": 4.199999999999999,
+    "expected": "ask-one"
+  },
+  {
+    "id": 2,
+    "source": "Just make the last ferry wait.",
+    "from": 4.199999999999999,
+    "to": 7.75,
+    "expected": "ferry-waits"
+  },
+  {
+    "id": 3,
+    "source": "The lighthouse should be on.",
+    "from": 7.75,
+    "to": 11.025,
+    "expected": "light-on"
+  },
+  {
+    "id": 4,
+    "source": "Close the north channel.",
+    "from": 11.025,
+    "to": 14.370000000000001,
+    "expected": "channel-closed"
+  },
+  {
+    "id": 5,
+    "source": "No, don't close the channel.",
+    "from": 14.370000000000001,
+    "to": 17.95,
+    "expected": "no-edit"
+  },
+  {
+    "id": 6,
+    "source": "Play it again, Mara.",
+    "from": 17.95,
+    "to": 21.53,
+    "expected": "replay"
+  },
+  {
+    "id": 7,
+    "source": "The light is off. No, I mean on.",
+    "from": 21.53,
+    "to": 26.3,
+    "expected": "unclear"
+  }
+]

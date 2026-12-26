@@ -11,7 +11,7 @@ import { cases } from './intent-cases.mjs';
 const args = process.argv.slice(2);
 const option = (name, fallback) => args.includes(name) ? args[args.indexOf(name) + 1] : fallback;
 const suite = option('--suite', 'primary');
-assert.ok(Object.hasOwn(cases, suite), 'Use --suite primary, holdout, fresh, challenge or radio.');
+assert.ok(Object.hasOwn(cases, suite), 'Use --suite primary, holdout, fresh, challenge, radio or repairs.');
 const out = resolve(option('--out', 'test-results/intents/evaluation.json'));
 const base = new URL(process.env.AIRCHECK_LOCAL_MODEL_URL ?? 'http://127.0.0.1:11977/v1/');
 assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname), 'Evaluation is loopback-only.');

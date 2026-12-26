@@ -2,7 +2,7 @@
 
 A fictional telephone puzzle where interrupting the announcer changes the story.
 
-[Play the browser rehearsal](https://clagradi.github.io/aircheck/) · [Read the rules of the archive](docs/demo-script.md) · [Verification](docs/verification.md)
+[Play the browser rehearsal](https://clagradi.github.io/aircheck/) · [Read the rules of the archive](docs/demo-script.md) · [Verification](docs/verification.md) · [Listen to the caller test](docs/spoken.md)
 
 Mara reads a corrupted midnight bulletin. The caller interrupts a wrong detail, then corrects one word. Only the reported spoken prefix becomes the archive’s next memory. The world is reconstructed from that fragment. Cutting too early can erase a previous repair.
 
@@ -63,6 +63,8 @@ The static site and the phone line are independent. There are two ways to run th
 
 [Spoken-intent evaluation](docs/intent-evaluation.md) includes the raw test phrases in the accompanying script, measured local-model timings and failures. The 1.5B model misread eleven requests as changes, so it is not the phone default.
 
+In a [local audio experiment](docs/spoken.md), “last ferry wait” became “last very weight.” Adding only names from the broadcast to the recogniser let the same recording finish the puzzle. A separate [check for retracted words](server/revision.js) stopped nine incorrect changes in 24 synthetic self-corrections. Five requests still need a better response. Neither experiment measures a Twilio call.
+
 ## Configure a phone call on Node
 
 The following steps require the owner’s Twilio account and authorized AI provider. This package never places outbound calls.
@@ -109,7 +111,7 @@ Browser rehearsal
     same story engine     scripted intent recognition, captions, optional audio
 ```
 
-`shared/game.js` is the authoritative world. The model interprets a request and supplies dialogue. It cannot change the world or declare the puzzle complete directly. `server/relay.js` owns the lifecycle and invalidates obsolete responses after interruption. The model request has an eight-second timeout. Deterministic bulletin text is sent immediately after validated changes. The JSON intent request currently completes before its response is spoken, so there is no claim of measured model-streaming latency.
+`shared/game.js` is the authoritative world. The model proposes an intent. Mara speaks from the actual archive, so a sentence such as “Ferry is now waiting” in a model response can never masquerade as an edit receipt. `server/relay.js` owns the lifecycle and invalidates obsolete responses after interruption. The model request has an eight-second timeout. Deterministic bulletin text is sent immediately after validated changes. The JSON intent request currently completes before its response is spoken, so there is no claim of measured model-streaming latency.
 
 ### Limits and data
 
@@ -125,6 +127,9 @@ Twilio’s interruption report is treated as a playback-boundary observation. It
 npm run check
 npm test
 node scripts/replay-intents.mjs
+node scripts/replay-revisions.mjs
+node scripts/spoken-run.mjs
+node scripts/spoken-run.mjs --vocabulary
 npm run test:browser
 npm run test:static
 ```

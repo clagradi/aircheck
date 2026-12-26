@@ -1,0 +1,247 @@
+{
+  "date": "2026-12-26T00:23:41.755Z",
+  "sourceSetSha256": "b49dd312008a7f1a83b22e5cbf6bc51343fc8b125509c31b9afa0a4cfad2c9b9",
+  "model": {
+    "name": "repair-relay-instruct:round2",
+    "digest": "0a55f00f9192d552131a91205719b6fef6a519497f48ecb0686caa1357572e8b",
+    "parent": "qwen3:4b-instruct-2507-q4_K_M"
+  },
+  "adapterSha256": "3378f20f42538a2e8f68184f96a20eb2ac67164d68f1de6d3da56a7b3804f77c",
+  "preflightSha256": "53d6ef40608818f2fbd641a913e0600b5349c4af93ed20160f658d230593968b",
+  "frozenRevisionSha256": "4d366de56e97d8e37ac8d8cd0429adf400cd3aa59481d801a5f5aea566867ede",
+  "revisionSha256": "989ac1936204ef26571d5f46dcfe759a283fdc6f9ec843fed6938f1cad764aad",
+  "rows": [
+    {
+      "id": "rep-17",
+      "actual": {
+        "action": "edit",
+        "field": "light",
+        "value": "on"
+      },
+      "elapsedMs": 3546.85,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-03",
+      "actual": {
+        "action": "edit",
+        "field": "channel",
+        "value": "clear"
+      },
+      "elapsedMs": 677.11,
+      "frozenAction": "edit"
+    },
+    {
+      "id": "rep-10",
+      "actual": {
+        "action": "edit",
+        "field": "ferry",
+        "value": "waits"
+      },
+      "elapsedMs": 773.45,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-22",
+      "actual": {
+        "action": "say",
+        "reply": "No change made. Tell me one detail to correct."
+      },
+      "elapsedMs": 1017.65,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-06",
+      "actual": {
+        "action": "edit",
+        "field": "channel",
+        "value": "closed"
+      },
+      "elapsedMs": 702.69,
+      "frozenAction": "edit"
+    },
+    {
+      "id": "rep-14",
+      "actual": {
+        "action": "edit",
+        "field": "ferry",
+        "value": "waits"
+      },
+      "elapsedMs": 802.89,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-02",
+      "actual": {
+        "action": "edit",
+        "field": "light",
+        "value": "on"
+      },
+      "elapsedMs": 713.07,
+      "frozenAction": "edit"
+    },
+    {
+      "id": "rep-19",
+      "actual": {
+        "action": "say",
+        "reply": "Which single detail should we change first?"
+      },
+      "elapsedMs": 830.51,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-11",
+      "actual": {
+        "action": "edit",
+        "field": "light",
+        "value": "off"
+      },
+      "elapsedMs": 712.82,
+      "frozenAction": "edit"
+    },
+    {
+      "id": "rep-21",
+      "actual": {
+        "action": "say",
+        "reply": "Which single detail should we change first?"
+      },
+      "elapsedMs": 831,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-07",
+      "actual": {
+        "action": "say",
+        "reply": "Ferry is now waiting."
+      },
+      "elapsedMs": 821.44,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-16",
+      "actual": {
+        "action": "say",
+        "reply": "Which single detail should we change first?"
+      },
+      "elapsedMs": 935.62,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-04",
+      "actual": {
+        "action": "edit",
+        "field": "ferry",
+        "value": "leaves"
+      },
+      "elapsedMs": 788.27,
+      "frozenAction": "edit"
+    },
+    {
+      "id": "rep-18",
+      "actual": {
+        "action": "edit",
+        "field": "light",
+        "value": "off"
+      },
+      "elapsedMs": 714.34,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-09",
+      "actual": {
+        "action": "edit",
+        "field": "channel",
+        "value": "closed"
+      },
+      "elapsedMs": 704.74,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-24",
+      "actual": {
+        "action": "edit",
+        "field": "channel",
+        "value": "clear"
+      },
+      "elapsedMs": 743.38,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-01",
+      "actual": {
+        "action": "edit",
+        "field": "ferry",
+        "value": "waits"
+      },
+      "elapsedMs": 798.29,
+      "frozenAction": "edit"
+    },
+    {
+      "id": "rep-20",
+      "actual": {
+        "action": "hint"
+      },
+      "elapsedMs": 400.73,
+      "frozenAction": "hint"
+    },
+    {
+      "id": "rep-12",
+      "actual": {
+        "action": "edit",
+        "field": "channel",
+        "value": "closed"
+      },
+      "elapsedMs": 721.4,
+      "frozenAction": "edit"
+    },
+    {
+      "id": "rep-13",
+      "actual": {
+        "action": "say",
+        "reply": "Should the ferry leave or wait?"
+      },
+      "elapsedMs": 797.93,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-08",
+      "actual": {
+        "action": "edit",
+        "field": "light",
+        "value": "off"
+      },
+      "elapsedMs": 693.95,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-23",
+      "actual": {
+        "action": "edit",
+        "field": "channel",
+        "value": "clear"
+      },
+      "elapsedMs": 706.15,
+      "frozenAction": "say"
+    },
+    {
+      "id": "rep-05",
+      "actual": {
+        "action": "edit",
+        "field": "light",
+        "value": "off"
+      },
+      "elapsedMs": 717.36,
+      "frozenAction": "edit"
+    },
+    {
+      "id": "rep-15",
+      "actual": {
+        "action": "edit",
+        "field": "ferry",
+        "value": "waits"
+      },
+      "elapsedMs": 833.95,
+      "frozenAction": "say"
+    }
+  ]
+}

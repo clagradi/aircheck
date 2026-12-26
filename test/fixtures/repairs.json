@@ -1,0 +1,146 @@
+[
+  [
+    "rep-17",
+    "light on no off or on sorry I lost my place",
+    "say"
+  ],
+  [
+    "rep-03",
+    "Channel closed—no, sorry, channel clear.",
+    "edit",
+    "channel",
+    "clear"
+  ],
+  [
+    "rep-10",
+    "hold the ferry wait no ferry leaves",
+    "edit",
+    "ferry",
+    "leaves"
+  ],
+  [
+    "rep-22",
+    "Channel closed, no, clear or closed, I said both there.",
+    "say"
+  ],
+  [
+    "rep-06",
+    "channel clear actually make that channel closed",
+    "edit",
+    "channel",
+    "closed"
+  ],
+  [
+    "rep-14",
+    "ferry waits no leaves or waits hang on",
+    "say"
+  ],
+  [
+    "rep-02",
+    "Light off, sorry, light on.",
+    "edit",
+    "light",
+    "on"
+  ],
+  [
+    "rep-19",
+    "Light on, correction, light [unintelligible].",
+    "say"
+  ],
+  [
+    "rep-11",
+    "light on scratch that light off",
+    "edit",
+    "light",
+    "off"
+  ],
+  [
+    "rep-21",
+    "channel clear no actually channel uh",
+    "say"
+  ],
+  [
+    "rep-07",
+    "The ferry can leave—sorry, hold it. Ferry waits.",
+    "edit",
+    "ferry",
+    "waits"
+  ],
+  [
+    "rep-16",
+    "Ferry leaves, correction, do not—no, wait, I...",
+    "say"
+  ],
+  [
+    "rep-04",
+    "ferry waits correction ferry leaves",
+    "edit",
+    "ferry",
+    "leaves"
+  ],
+  [
+    "rep-18",
+    "light off no turn it",
+    "say"
+  ],
+  [
+    "rep-09",
+    "keep the channel closed no channel clear",
+    "edit",
+    "channel",
+    "clear"
+  ],
+  [
+    "rep-24",
+    "Channel closed—no, clear—no, that is...",
+    "say"
+  ],
+  [
+    "rep-01",
+    "Ferry leaves—no, sorry, ferry waits.",
+    "edit",
+    "ferry",
+    "waits"
+  ],
+  [
+    "rep-20",
+    "Light off, no, on, no, off... I cannot get that straight.",
+    "say"
+  ],
+  [
+    "rep-12",
+    "Channel clear, sorry, channel closed.",
+    "edit",
+    "channel",
+    "closed"
+  ],
+  [
+    "rep-13",
+    "Ferry leaves, no, wait, ferry...",
+    "say"
+  ],
+  [
+    "rep-08",
+    "turn the light off no keep the light on",
+    "edit",
+    "light",
+    "on"
+  ],
+  [
+    "rep-23",
+    "channel clear sorry channel [inaudible]",
+    "say"
+  ],
+  [
+    "rep-05",
+    "Light on—no, make it off.",
+    "edit",
+    "light",
+    "off"
+  ],
+  [
+    "rep-15",
+    "ferry waits sorry ferry [unintelligible]",
+    "say"
+  ]
+]

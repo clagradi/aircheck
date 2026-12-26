@@ -1,6 +1,7 @@
 import { AircheckGame } from '../shared/game.js';
 import { inferIntent } from './ai.js';
 import { oneChangePrompt } from './one-change.js';
+import { reviewRevision } from './revision.js';
 
 // A caller needs time to interrupt after hearing the final word, “clear”.
 // Only a prefix of this exact on-air sign-off may be trimmed from a cut.
@@ -14,6 +15,20 @@ function storyPrefix(game, reported) {
   const story = words(game.lastSpeech);
   if (cut.startsWith(story + ' ') && (story + ' ' + words(SIGN_OFF)).startsWith(cut)) return game.lastSpeech;
   return reported;
+}
+
+// Free-form model prose can sound like an edit receipt. For a non-action
+// the station speaks from the actual cut instead. It never echoes user text.
+function noEdit(game, input) {
+  if (game.solved) return 'Midnight passed. The bulletin is safe. Press zero to start a new tape.';
+  if (/\b(?:cancel|forget it|never mind|don.t|do not|leave it alone)\b/i.test(input))
+    return 'Nothing changed. I left the tape alone.' + REPLAY;
+  if (game.phase !== 'cut') return 'This is Mara. My tape rewinds at midnight. Interrupt a bulletin to save a fragment.' + REPLAY;
+  const detail = /\bchannel is (?:closed|clear)\b/i.test(game.heard) ? 'the north channel'
+    : /\blighthouse is (?:on|off)\b/i.test(game.heard) ? 'the lighthouse'
+    : /\bferry (?:waits|leaves)\b/i.test(game.heard) ? 'the ferry' : null;
+  if (!detail) return 'Nothing changed. You stopped the tape before the first detail.' + REPLAY;
+  return 'Nothing changed. I have the tape through ' + detail + '. Name one detail and its new word.';
 }
 
 export class RelaySession {
@@ -89,8 +104,10 @@ export class RelaySession {
     this.abort = controller;
     const start = this.now();
     try {
-      const intent = oneChangePrompt(input) ?? await this.intentFn(input, this.game, this.config, controller.signal);
+      const question = oneChangePrompt(input);
+      const proposed = question ?? await this.intentFn(input, this.game, this.config, controller.signal);
       if (this.closed || generation !== this.generation) return;
+      const intent = reviewRevision(input, proposed);
       this.game.record('response', 'The reply was prepared.', { responseMs: this.now() - start });
       if (intent.action === 'reset') this.game = new AircheckGame({ now: this.now });
       if (intent.action === 'edit') {
@@ -100,7 +117,8 @@ export class RelaySession {
       }
       if (intent.action === 'replay' || intent.action === 'reset') return this.broadcast();
       if (intent.action === 'hint') return this.text(this.game.speak(this.game.hint() + REPLAY));
-      this.text(this.game.speak(intent.reply));
+      const authored = question || intent !== proposed;
+      this.text(this.game.speak(authored ? intent.reply : noEdit(this.game, input)));
     } catch (error) {
       if (this.closed || generation !== this.generation || controller.signal.aborted) return;
       this.game.record('model-error', 'The AI reply was unavailable. The archive was not changed.');

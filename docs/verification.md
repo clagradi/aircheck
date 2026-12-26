@@ -5,13 +5,15 @@ Verified on 25–26 December 2026 on the owner’s Mac with Node.js 22.23.4.
 | Check | Observed result |
 | --- | --- |
 | `npm run check` | JavaScript syntax checks passed for the server, provider adapter, relay, game and browser code. |
-| `npm test` | 41 tests passed, zero failed after the recorded bulletin change. HTTP and AI-provider tests use local stub servers and synthetic credentials. |
+| `npm test` | 45 tests passed, including retracted words and misleading model dialogue. HTTP and AI-provider tests use local stub servers and synthetic credentials. |
 | `npm run test:browser` | Eight tests passed against the original Node API. A complete three-correction playthrough, keyboard interruption, rejected edit to an unplayed detail, reset, played-word tape and visible loss of an earlier correction were exercised. |
 | `npm run test:static` | Eight tests passed on the actual built files under `/aircheck/`. No API requests were made. Refresh produced a fresh archive with loop 01 and no correction marks. |
 | Automated accessibility | No WCAG A/AA violations reported by axe on desktop and a 390-pixel viewport, including the expanded rules. This does not replace testing with assistive-technology users. |
 | Narrow layout | No horizontal document overflow at 320 pixels. |
 | Production dependency audit | npm reported zero known vulnerabilities on this date. This is a package-registry result, not a complete security audit. |
 | Local language models | [Two real local models](clarification.md), 114 synthetic transcripts each. No telephone audio. |
+| [Spoken caller](spoken.md) | Synthetic narrowband audio. One transcript changed on the six clear lines after case and punctuation normalisation. The vocabulary run restored all three details in four loops. A second run after the guard reproduced it. |
+| [Self-corrections](spoken.md#when-a-caller-changes-their-mind) | 24 new transcripts, raw 13 correct and 9 wrong edits, guarded 19 correct and no wrong edits. On a replay of 228 earlier model decisions, 14 wrong change proposals remain. |
 | Worker | Seven checks in a local Workers runtime with a synthetic inference binding. |
 | Live provider or phone | No Twilio call, paid API or hosted model has been verified. |
 

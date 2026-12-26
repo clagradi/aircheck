@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 // Synthetic English transcripts. These do not simulate speech recognition or a call.
 export const cases = {
+  repairs: JSON.parse(await readFile(new URL('../test/fixtures/repairs.json', import.meta.url), 'utf8')),
   radio: JSON.parse(await readFile(new URL('../test/fixtures/radio.json', import.meta.url), 'utf8')),
   challenge: JSON.parse(await readFile(new URL('../test/fixtures/challenge.json', import.meta.url), 'utf8')),
   primary: [

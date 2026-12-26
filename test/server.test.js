@@ -39,6 +39,7 @@ test('a signed voice webhook builds the configured WSS path and AI disclosure', 
   assert.match(xml, /ConversationRelay/);
   assert.match(xml, /wss:\/\/aircheck.test\/twilio\/relay/);
   assert.match(xml, /AI announcer/);
+  assert.match(xml, /hints="Mara,Midnight Radio,last ferry,lighthouse,north channel"/);
   assert.match(xml, /Press one to replay or two for a hint/);
   assert.match(xml, /\/twilio\/end/);
 });

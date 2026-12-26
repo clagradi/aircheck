@@ -19,6 +19,8 @@ export function relayResponse(config, status) {
     voice.connect({ action: `${config.publicBase}/twilio/end`, method: 'POST' }).conversationRelay({
       url: `${config.publicBase.replace(/^https:/, 'wss:')}/twilio/relay`, language: 'en-US',
       ttsProvider: config.ttsProvider, voice: config.ttsVoice, welcomeGreeting: INTRO + ' Press one to replay or two for a hint.',
+      // Only names from this fictional broadcast. Never bias the caller toward a winning correction.
+      hints: 'Mara,Midnight Radio,last ferry,lighthouse,north channel',
       welcomeGreetingInterruptible: 'none', interruptible: 'speech', interruptSensitivity: 'medium', dtmfDetection: true,
     });
   } else {
