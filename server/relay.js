@@ -1,4 +1,4 @@
-import { AircheckGame } from '../shared/game.js';
+import { AircheckGame, constrainIntent, intentConstraint } from '../shared/game.js';
 import { inferIntent } from './ai.js';
 import { oneChangePrompt } from './one-change.js';
 import { reviewRevision } from './revision.js';
@@ -91,7 +91,9 @@ export class RelaySession {
     }
     if (data.type === 'error') {
       this.game.record('transport-error', 'The voice connection reported an error.');
-      return;
+      // Rejected text is not spoken, and Twilio does not necessarily close the
+      // call. Do not retry the same invalid frame or leave inference running.
+      return this.end('transport-error');
     }
     if (data.type !== 'prompt' || data.last !== true) return;
     const input = String(data.voicePrompt ?? '').trim().slice(0, 1000);
@@ -104,10 +106,12 @@ export class RelaySession {
     this.abort = controller;
     const start = this.now();
     try {
-      const question = oneChangePrompt(input);
+      const safe = intentConstraint(input);
+      const question = safe && safe.action !== 'edit' ? safe : oneChangePrompt(input);
       const proposed = question ?? await this.intentFn(input, this.game, this.config, controller.signal);
       if (this.closed || generation !== this.generation) return;
-      const intent = reviewRevision(input, proposed);
+      const intent = constrainIntent(input, reviewRevision(input, proposed));
+      if (intent.cancel) this.game.cancelCut();
       this.game.record('response', 'The reply was prepared.', { responseMs: this.now() - start });
       if (intent.action === 'reset') this.game = new AircheckGame({ now: this.now });
       if (intent.action === 'edit') {

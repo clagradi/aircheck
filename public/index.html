@@ -31,7 +31,7 @@
       <ol>
         <li><strong>Play the bulletin.</strong> Watch the words arrive. Audio is optional.</li>
         <li><strong>Interrupt after a wrong detail.</strong> Press the cut button, Space, or a played word.</li>
-        <li><strong>Correct one word.</strong> The ferry must wait, the light must be on, and the north channel must be closed.</li>
+        <li><strong>Say the corrected line.</strong> “The ferry waits” counts as your edit. Keep the light on and the north channel closed too.</li>
       </ol>
       <p>Only your caught prefix survives. Work from the first mistake to the last, keeping earlier corrections inside the next cut. Turn on Hear Mara to follow the recorded bulletin. Silent play uses a simulated clock. A phone call uses Twilio’s reported playback boundary.</p>
     </section>
@@ -96,9 +96,20 @@
         <div class="scrap" id="scrap"><span class="scrap-hole" aria-hidden="true"></span><p id="saved-fragment">Nothing yet.<br>Catch a fragment to keep it.</p><span class="scrap-edge" aria-hidden="true"></span></div>
         <div id="cut-receipt" class="cut-receipt" hidden><h3>Your last cut</h3><p id="cut-text"></p><p class="receipt-source">Synthetic browser event</p></div>
         <p class="memory-rule">Words after the cut are lost.<br>A shorter cut can undo an earlier fix.</p>
+        <button class="text-button comparison-toggle" id="compare-open" aria-expanded="false" aria-controls="comparison">What would a later cut save?</button>
         <button class="text-button history-toggle" id="history-toggle" aria-expanded="false" aria-controls="history">Open the event log <span aria-hidden="true">+</span></button>
         <ol class="history" id="history" hidden></ol>
       </aside>
+    </section>
+
+    <section class="comparison" id="comparison" hidden aria-labelledby="compare-title">
+      <div class="comparison-heading"><div><h2 id="compare-title">One correction. Two midnights.</h2><p>On this practice tape, the light and channel are already repaired. Change <strong>leaves to waits</strong>. Where you cut decides what else survives.</p></div><button class="text-button" id="compare-close">Back to my archive</button></div>
+      <div class="comparison-editor"><p id="compare-source" aria-label="The same starting bulletin"></p><label for="compare-boundary">Move your cut <output id="compare-count" for="compare-boundary">6</output> / 15 words</label><input id="compare-boundary" type="range" min="6" max="15" value="6" step="1" aria-describedby="compare-instruction"><p id="compare-instruction">Drag right to keep more of the same tape. The correction stays the same.</p></div>
+      <div class="comparison-tapes" aria-live="polite" aria-atomic="true">
+        <article class="comparison-tape"><h3>Your cut</h3><p class="comparison-memory" id="compare-cut-memory"></p><p class="comparison-world" id="compare-cut-world"></p><p class="comparison-result" id="compare-cut-result"></p><button class="text-button" id="compare-hear-cut">Hear this ending</button></article>
+        <article class="comparison-tape comparison-whole"><h3>Let the whole bulletin survive</h3><p class="comparison-memory" id="compare-full-memory"></p><p class="comparison-world" id="compare-full-world"></p><p class="comparison-result" id="compare-full-result"></p><button class="text-button" id="compare-hear-full">Hear this ending</button></article>
+      </div>
+      <p class="comparison-note">A separate practice tape. Your archive is unchanged. Hear either ending with the existing recording.</p>
     </section>
 
     <section class="ending" id="ending" hidden aria-labelledby="ending-title"><span aria-hidden="true">✦</span><div><h2 id="ending-title">For once, midnight passes.</h2><p>The ferry waits. A light crosses the water. Three small corrections, kept on one scrap of tape.</p></div><button id="ending-replay">Hear the restored bulletin</button></section>

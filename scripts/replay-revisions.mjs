@@ -3,7 +3,11 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { cases } from './intent-cases.mjs';
-import { reviewRevision } from '../server/revision.js';
+// This receipt predates the hesitation and unsupported-transcript checks.
+// Retain the original module byte for byte to reproduce the published result.
+import { reviewRevision } from '../test/fixtures/revision-archive.js';
+import { reviewRevision as latestReview } from '../server/revision.js';
+import { constrainIntent, intentConstraint } from '../shared/game.js';
 import { oneChangePrompt } from '../server/one-change.js';
 
 const read = path => readFile(new URL('../'+path,import.meta.url));
@@ -11,7 +15,7 @@ const sha = data => createHash('sha256').update(data).digest('hex');
 const logs = JSON.parse(await read('docs/repair-observations.json'));
 const earlier = JSON.parse(await read('docs/intent-observations.json'));
 assert.equal(sha(await read('server/ai.js')),logs.adapterSha256);
-assert.equal(sha(await read('server/revision.js')),logs.revisionSha256);
+assert.equal(sha(await read('test/fixtures/revision-archive.js')),logs.revisionSha256);
 assert.equal(sha(await read('server/one-change.js')),logs.preflightSha256);
 assert.equal(sha(await read('test/fixtures/repairs.json')),logs.sourceSetSha256);
 assert.equal(logs.rows.length,cases.repairs.length);
@@ -20,7 +24,10 @@ const score = ([id,input,action,field,value], observed) => {
   const before = oneChangePrompt(input) ?? observed;
   const after = reviewRevision(input,before);
   assert.ok(after === before || after.action === 'say');
-  return {id,expected:tag({action,field,value}),raw:tag(observed),
+  const known = intentConstraint(input);
+  const forced = known && known.action !== 'edit' ? known : oneChangePrompt(input);
+  const now = constrainIntent(input,latestReview(input,forced ?? observed));
+  return {id,expected:tag({action,field,value}),raw:tag(observed),current:tag(now),
     before:tag(before),after:tag(after),frozenAction:after.action};
 };
 const rows = logs.rows.map((row,i)=>{
@@ -54,3 +61,11 @@ console.table({prior,revision});
 assert.equal(history.length,228);
 assert.equal(history.filter(r=>r.before===r.expected && r.after!==r.expected).length,0);
 assert.equal(prior.incorrectMutations - revision.incorrectMutations,3);
+
+// A counterfactual using the same stored model answers without rerunning
+// inference. Report the two populations separately, including failures.
+for(const [population,items] of [['repairs',rows],['prior comparisons',history]]){
+  const res=summary(items,'current');
+  console.log('Current intent policy, offline replay:',population,res);
+  if(res.incorrectMutations)console.log('Wrong edits:',items.filter(r=>r.current!==r.expected&&/^(?:edit\/|reset$)/.test(r.current)).map(r=>r.id).join(', '));
+}

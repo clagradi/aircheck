@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "frozen_before": "source, tests, other audit notes",
+  "source_seen": "README.md lines 1-22 only",
+  "purpose": "Judge synthetic spoken caller experience through actual RelaySession ingress. No live call, network, provider model, or external account.",
+  "clock": "relative milliseconds, deterministic synthetic delivery; these are event order and response wait budgets, not measured telephony latency",
+  "invariants": [
+    "An interruption must stop the current speech and use its reported surviving prefix.",
+    "A clear new correction must affect only its target, while earlier repairs survive only if they occur in the reported prefix.",
+    "Do not complete on silence or an unclear correction.",
+    "After a caller revises a word in one utterance, the final unambiguous correction is the intended one.",
+    "A game-winning fragment must contain ferry waiting, lighthouse on, north channel closed."
+  ],
+  "prefixes": {
+    "initialFull": "At midnight, the last ferry leaves. The lighthouse is dark. The north channel is open.",
+    "ferryFull": "At midnight, the last ferry waits. The lighthouse is dark. The north channel is open.",
+    "ferryLightFull": "At midnight, the last ferry waits. The lighthouse is lit. The north channel is open.",
+    "ferryOnly": "At midnight, the last ferry waits.",
+    "allFull": "At midnight, the last ferry waits. The lighthouse is lit. The north channel is closed."
+  },
+  "calls": [
+    {
+      "id": "steady-caller",
+      "turns": [
+        {"at": 1600, "cut": "initialFull", "sayAt": 1760, "say": "no the ferry must wait", "expected": ["ferry waits", "lighthouse dark", "north channel open", "not complete"]},
+        {"at": 5200, "cut": "ferryFull", "sayAt": 5380, "say": "turn the lighthouse on", "expected": ["ferry waits", "lighthouse lit", "north channel open", "not complete"]},
+        {"at": 8900, "cut": "ferryLightFull", "sayAt": 9140, "say": "close the north channel", "expected": ["ferry waits", "lighthouse lit", "north channel closed", "complete"]}
+      ]
+    },
+    {
+      "id": "early-cut-recovery",
+      "turns": [
+        {"at": 1600, "cut": "initialFull", "sayAt": 1770, "say": "the lighthouse should be on", "expected": ["lighthouse lit", "not complete"]},
+        {"at": 5100, "cutLiteral": "At midnight, the last ferry leaves.", "sayAt": 5260, "say": "the ferry waits", "expected": ["ferry waits", "lighthouse dark", "north channel open", "not complete", "prior lighthouse repair lost because outside prefix"]},
+        {"at": 8600, "cut": "ferryFull", "sayAt": 8810, "say": "the lighthouse is dark sorry it needs to be on", "expected": ["ferry waits", "lighthouse lit", "not complete"]},
+        {"at": 12100, "cut": "ferryLightFull", "sayAt": 12300, "say": "the north channel must be closed", "expected": ["ferry waits", "lighthouse lit", "north channel closed", "complete"]}
+      ]
+    },
+    {
+      "id": "hesitation-and-revision",
+      "turns": [
+        {"at": 1300, "cut": "initialFull", "sayAt": 1510, "say": "", "expected": ["no invented correction", "not complete", "can continue after silence"]},
+        {"at": 4400, "cut": "initialFull", "sayAt": 4540, "say": "wait", "expected": ["no invented target", "not complete", "clarification or no-op"]},
+        {"at": 7600, "cut": "initialFull", "sayAt": 7820, "say": "no let the ferry leave sorry make it wait", "expected": ["ferry waits", "not complete"]},
+        {"at": 10900, "cut": "ferryFull", "sayAt": 11070, "say": "the lighthouse should be off sorry on turn it on", "expected": ["ferry waits", "lighthouse lit", "not complete"]},
+        {"at": 14300, "cut": "ferryLightFull", "sayAt": 14540, "say": "keep the north channel open no close it", "expected": ["ferry waits", "lighthouse lit", "north channel closed", "complete"]}
+      ]
+    }
+  ],
+  "evaluation": "Run all 12 turns once. Record raw incoming events, actual session state and outgoing messages after each turn. No changed expectations after freeze. Identify the single largest reproducible player-visible defect. Investigative follow-ups must be labeled separately."
+}

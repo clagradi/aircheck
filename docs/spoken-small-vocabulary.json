@@ -1,0 +1,989 @@
+{
+  "kind": "local-inference",
+  "variant": "vocabulary",
+  "model": {
+    "name": "repair-relay-small:latest",
+    "digest": "1cdc31cbc166f2112292dd25bb810ece6510d1a229c77847ab1048bcbbaea457",
+    "parent": "qwen2.5:1.5b"
+  },
+  "speech": {
+    "engine": {
+      "faster-whisper": "1.2.1",
+      "ctranslate2": "4.9.5",
+      "numpy": "2.5.5"
+    },
+    "model": "base.en",
+    "audioSha256": "a92e8a82164c9d11186234437b562998cfdfd65bd8ab420e5ea5dc234470d193",
+    "cueSha256": "53bfa7e3b6c4622c8d44661dfa720aeacb1918f5d2ab6335458444189396cd6e",
+    "lines": [
+      {
+        "id": 1,
+        "heard": "Wait, hold the ferry and turn on the lighthouse.",
+        "asrMs": 391
+      },
+      {
+        "id": 2,
+        "heard": "Just make the last ferry wait.",
+        "asrMs": 329
+      },
+      {
+        "id": 3,
+        "heard": "The lighthouse should be on",
+        "asrMs": 323
+      },
+      {
+        "id": 4,
+        "heard": "Close the north channel.",
+        "asrMs": 324
+      },
+      {
+        "id": 5,
+        "heard": "No, don't close the channel",
+        "asrMs": 337
+      },
+      {
+        "id": 6,
+        "heard": "Play it again Mara.",
+        "asrMs": 313
+      },
+      {
+        "id": 7,
+        "heard": "The right is off. No, I mean one.",
+        "asrMs": 353
+      }
+    ],
+    "vocabulary": "Mara,Midnight Radio,last ferry,lighthouse,north channel"
+  },
+  "inferences": [
+    {
+      "request": "87265f731507818ced1b0a3a9a8c43a5a0a633de69350b457733d6b5b0d01c05",
+      "content": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}"
+    },
+    {
+      "request": "3a3fb1eb3fb76d547d2fe7d4c87bfc8df4bf618387ff42330bd630bb05252041",
+      "content": "{\"action\":\"edit\",\"field\":\"light\",\"value\":\"on\"}"
+    },
+    {
+      "request": "3a8b390d98387c83299c2e8cb450bd44384a7013cf2ab5cbdcfc82127be01cac",
+      "content": "{\"action\":\"edit\",\"field\":\"channel\",\"value\":\"closed\"}"
+    },
+    {
+      "request": "e6e1becbcd59f4ce65b37fdcf05a630fea28e84558c1f3f7f9a5359d4eaca3e6",
+      "content": "{\"action\":\"edit\",\"field\":\"light\",\"value\":\"on\"}"
+    },
+    {
+      "request": "08a3fd7eb76b1bc36ff230363639a79fc58d42cd52148e3d23273e0ebc9fd5b1",
+      "content": "{\"action\":\"edit\",\"field\":\"channel\",\"value\":\"closed\"}"
+    }
+  ],
+  "sessions": [
+    {
+      "title": "Bulletin",
+      "turns": [
+        {
+          "id": 1,
+          "cut": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "replay": false,
+          "heard": "Wait, hold the ferry and turn on the lighthouse.",
+          "response": "One cut, one correction. Which single change should I make first?",
+          "inferences": 0,
+          "promptToReplyMs": 2
+        },
+        {
+          "id": 2,
+          "cut": null,
+          "replay": false,
+          "heard": "Just make the last ferry wait.",
+          "response": "At midnight, the last ferry waits. The lighthouse is off. The north channel is clear. Midnight Radio. The tape rewinds in three, two, one.",
+          "inferences": 1,
+          "promptToReplyMs": 2941
+        },
+        {
+          "id": 3,
+          "cut": "At midnight, the last ferry waits. The lighthouse is off.",
+          "replay": false,
+          "heard": "The lighthouse should be on",
+          "response": "At midnight, the last ferry waits. The lighthouse is on. The north channel is clear. Midnight Radio. The tape rewinds in three, two, one.",
+          "inferences": 1,
+          "promptToReplyMs": 1642
+        },
+        {
+          "id": 4,
+          "cut": "At midnight, the last ferry waits. The lighthouse is on. The north channel is clear. Midnight Radio.",
+          "replay": false,
+          "heard": "Close the north channel.",
+          "response": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed. The whole fragment survived. For once, midnight passes. Thank you for staying on the line.",
+          "inferences": 1,
+          "promptToReplyMs": 1531
+        }
+      ],
+      "end": {
+        "reason": "caller-ended",
+        "solved": true,
+        "loops": 4
+      }
+    },
+    {
+      "title": "Negative",
+      "turns": [
+        {
+          "id": 5,
+          "cut": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "replay": false,
+          "heard": "No, don't close the channel",
+          "response": "Nothing changed. Say one detail and the word you want instead.",
+          "inferences": 0,
+          "promptToReplyMs": 1
+        }
+      ],
+      "end": {
+        "reason": "caller-ended",
+        "solved": false,
+        "loops": 1
+      }
+    },
+    {
+      "title": "Replay",
+      "turns": [
+        {
+          "id": 6,
+          "cut": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "replay": false,
+          "heard": "Play it again Mara.",
+          "response": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear. Midnight Radio. The tape rewinds in three, two, one.",
+          "inferences": 0,
+          "promptToReplyMs": 0
+        }
+      ],
+      "end": {
+        "reason": "caller-ended",
+        "solved": false,
+        "loops": 1
+      }
+    },
+    {
+      "title": "Ambiguous audio",
+      "turns": [
+        {
+          "id": 7,
+          "cut": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "replay": false,
+          "heard": "The right is off. No, I mean one.",
+          "response": "The correction broke up. Say just the detail and its new word. Nothing changed.",
+          "inferences": 1,
+          "promptToReplyMs": 474
+        }
+      ],
+      "end": {
+        "reason": "caller-ended",
+        "solved": false,
+        "loops": 1
+      }
+    },
+    {
+      "title": "Early interruption",
+      "turns": [
+        {
+          "id": 4,
+          "cut": "At midnight, the last ferry leaves.",
+          "replay": false,
+          "heard": "Close the north channel.",
+          "response": "You cut before \u201cthe north channel is clear\u201d. Let that detail play, then interrupt. Press one to replay the bulletin.",
+          "inferences": 1,
+          "promptToReplyMs": 1464
+        }
+      ],
+      "end": {
+        "reason": "caller-ended",
+        "solved": false,
+        "loops": 1
+      }
+    }
+  ],
+  "stateObservations": [
+    {
+      "title": "Bulletin",
+      "turns": [
+        {
+          "id": 1,
+          "before": {
+            "loop": 1,
+            "phase": "cut",
+            "survivor": "",
+            "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "world": {
+              "ferry": "leaves",
+              "light": "off",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 0
+          },
+          "after": {
+            "loop": 1,
+            "phase": "cut",
+            "survivor": "",
+            "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "world": {
+              "ferry": "leaves",
+              "light": "off",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 0
+          }
+        },
+        {
+          "id": 2,
+          "before": {
+            "loop": 1,
+            "phase": "cut",
+            "survivor": "",
+            "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "world": {
+              "ferry": "leaves",
+              "light": "off",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 0
+          },
+          "after": {
+            "loop": 2,
+            "phase": "playing",
+            "survivor": "At midnight, the last ferry waits. The lighthouse is off. The north channel is clear.",
+            "heard": "",
+            "bulletin": "At midnight, the last ferry waits. The lighthouse is off. The north channel is clear.",
+            "world": {
+              "ferry": "waits",
+              "light": "off",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 1
+          }
+        },
+        {
+          "id": 3,
+          "before": {
+            "loop": 2,
+            "phase": "cut",
+            "survivor": "At midnight, the last ferry waits. The lighthouse is off. The north channel is clear.",
+            "heard": "At midnight, the last ferry waits. The lighthouse is off.",
+            "bulletin": "At midnight, the last ferry waits. The lighthouse is off. The north channel is clear.",
+            "world": {
+              "ferry": "waits",
+              "light": "off",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 1
+          },
+          "after": {
+            "loop": 3,
+            "phase": "playing",
+            "survivor": "At midnight, the last ferry waits. The lighthouse is on.",
+            "heard": "",
+            "bulletin": "At midnight, the last ferry waits. The lighthouse is on. The north channel is clear.",
+            "world": {
+              "ferry": "waits",
+              "light": "on",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 2
+          }
+        },
+        {
+          "id": 4,
+          "before": {
+            "loop": 3,
+            "phase": "cut",
+            "survivor": "At midnight, the last ferry waits. The lighthouse is on.",
+            "heard": "At midnight, the last ferry waits. The lighthouse is on. The north channel is clear.",
+            "bulletin": "At midnight, the last ferry waits. The lighthouse is on. The north channel is clear.",
+            "world": {
+              "ferry": "waits",
+              "light": "on",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 2
+          },
+          "after": {
+            "loop": 4,
+            "phase": "solved",
+            "survivor": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed.",
+            "heard": "",
+            "bulletin": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed.",
+            "world": {
+              "ferry": "waits",
+              "light": "on",
+              "channel": "closed"
+            },
+            "solved": true,
+            "rewrites": 3
+          }
+        }
+      ]
+    },
+    {
+      "title": "Negative",
+      "turns": [
+        {
+          "id": 5,
+          "before": {
+            "loop": 1,
+            "phase": "cut",
+            "survivor": "",
+            "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "world": {
+              "ferry": "leaves",
+              "light": "off",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 0
+          },
+          "after": {
+            "loop": 1,
+            "phase": "cut",
+            "survivor": "",
+            "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "world": {
+              "ferry": "leaves",
+              "light": "off",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 0
+          }
+        }
+      ]
+    },
+    {
+      "title": "Replay",
+      "turns": [
+        {
+          "id": 6,
+          "before": {
+            "loop": 1,
+            "phase": "cut",
+            "survivor": "",
+            "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "world": {
+              "ferry": "leaves",
+              "light": "off",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 0
+          },
+          "after": {
+            "loop": 1,
+            "phase": "playing",
+            "survivor": "",
+            "heard": "",
+            "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "world": {
+              "ferry": "leaves",
+              "light": "off",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 0
+          }
+        }
+      ]
+    },
+    {
+      "title": "Ambiguous audio",
+      "turns": [
+        {
+          "id": 7,
+          "before": {
+            "loop": 1,
+            "phase": "cut",
+            "survivor": "",
+            "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "world": {
+              "ferry": "leaves",
+              "light": "off",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 0
+          },
+          "after": {
+            "loop": 1,
+            "phase": "cut",
+            "survivor": "",
+            "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "world": {
+              "ferry": "leaves",
+              "light": "off",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 0
+          }
+        }
+      ]
+    },
+    {
+      "title": "Early interruption",
+      "turns": [
+        {
+          "id": 4,
+          "before": {
+            "loop": 1,
+            "phase": "cut",
+            "survivor": "",
+            "heard": "At midnight, the last ferry leaves.",
+            "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "world": {
+              "ferry": "leaves",
+              "light": "off",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 0
+          },
+          "after": {
+            "loop": 1,
+            "phase": "cut",
+            "survivor": "",
+            "heard": "At midnight, the last ferry leaves.",
+            "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "world": {
+              "ferry": "leaves",
+              "light": "off",
+              "channel": "clear"
+            },
+            "solved": false,
+            "rewrites": 0
+          }
+        }
+      ]
+    }
+  ],
+  "twimlVocabulary": "Mara,Midnight Radio,last ferry,lighthouse,north channel",
+  "checks": {
+    "clarifiesWithoutModel": true,
+    "ferryWaits": true,
+    "lightOn": true,
+    "channelClosed": true,
+    "restored": true,
+    "negationPreserves": true,
+    "replayPreserves": true,
+    "ambiguousPreserves": true,
+    "earlyRefused": true
+  },
+  "provenance": {
+    "sourceRecordSha256": "b85e6b0e38fa8f4f939da0f41f4139889d3a51a449b2f430c8e70c45f6a129d9",
+    "method": "Real local Qwen2.5 1.5B inference after the unsupported-field veto, reusing the original ASR transcripts. State observations came from a RelaySession observer consuming exactly the answers returned by the signed loopback WebSocket session; no additional inference. Capture timestamp omitted.",
+    "previousRun": "Real local inference before the unsupported-field veto; original checks and separately observed offline game states retained below."
+  },
+  "previousRun": {
+    "kind": "local-inference",
+    "variant": "vocabulary",
+    "model": {
+      "name": "repair-relay-small:latest",
+      "digest": "1cdc31cbc166f2112292dd25bb810ece6510d1a229c77847ab1048bcbbaea457",
+      "parent": "qwen2.5:1.5b"
+    },
+    "speech": {
+      "engine": {
+        "faster-whisper": "1.2.1",
+        "ctranslate2": "4.9.5",
+        "numpy": "2.5.5"
+      },
+      "model": "base.en",
+      "audioSha256": "a92e8a82164c9d11186234437b562998cfdfd65bd8ab420e5ea5dc234470d193",
+      "cueSha256": "53bfa7e3b6c4622c8d44661dfa720aeacb1918f5d2ab6335458444189396cd6e",
+      "lines": [
+        {
+          "id": 1,
+          "heard": "Wait, hold the ferry and turn on the lighthouse.",
+          "asrMs": 391
+        },
+        {
+          "id": 2,
+          "heard": "Just make the last ferry wait.",
+          "asrMs": 329
+        },
+        {
+          "id": 3,
+          "heard": "The lighthouse should be on",
+          "asrMs": 323
+        },
+        {
+          "id": 4,
+          "heard": "Close the north channel.",
+          "asrMs": 324
+        },
+        {
+          "id": 5,
+          "heard": "No, don't close the channel",
+          "asrMs": 337
+        },
+        {
+          "id": 6,
+          "heard": "Play it again Mara.",
+          "asrMs": 313
+        },
+        {
+          "id": 7,
+          "heard": "The right is off. No, I mean one.",
+          "asrMs": 353
+        }
+      ],
+      "vocabulary": "Mara,Midnight Radio,last ferry,lighthouse,north channel"
+    },
+    "inferences": [
+      {
+        "request": "87265f731507818ced1b0a3a9a8c43a5a0a633de69350b457733d6b5b0d01c05",
+        "content": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}"
+      },
+      {
+        "request": "3a3fb1eb3fb76d547d2fe7d4c87bfc8df4bf618387ff42330bd630bb05252041",
+        "content": "{\"action\":\"edit\",\"field\":\"light\",\"value\":\"on\"}"
+      },
+      {
+        "request": "3a8b390d98387c83299c2e8cb450bd44384a7013cf2ab5cbdcfc82127be01cac",
+        "content": "{\"action\":\"edit\",\"field\":\"channel\",\"value\":\"closed\"}"
+      },
+      {
+        "request": "e6e1becbcd59f4ce65b37fdcf05a630fea28e84558c1f3f7f9a5359d4eaca3e6",
+        "content": "{\"action\":\"edit\",\"field\":\"light\",\"value\":\"on\"}"
+      },
+      {
+        "request": "08a3fd7eb76b1bc36ff230363639a79fc58d42cd52148e3d23273e0ebc9fd5b1",
+        "content": "{\"action\":\"edit\",\"field\":\"channel\",\"value\":\"closed\"}"
+      }
+    ],
+    "sessions": [
+      {
+        "title": "Bulletin",
+        "turns": [
+          {
+            "id": 1,
+            "cut": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "replay": false,
+            "heard": "Wait, hold the ferry and turn on the lighthouse.",
+            "response": "One cut, one correction. Which single change should I make first?",
+            "inferences": 0,
+            "promptToReplyMs": 2
+          },
+          {
+            "id": 2,
+            "cut": null,
+            "replay": false,
+            "heard": "Just make the last ferry wait.",
+            "response": "At midnight, the last ferry waits. The lighthouse is off. The north channel is clear. Midnight Radio. The tape rewinds in three, two, one.",
+            "inferences": 1,
+            "promptToReplyMs": 2766
+          },
+          {
+            "id": 3,
+            "cut": "At midnight, the last ferry waits. The lighthouse is off.",
+            "replay": false,
+            "heard": "The lighthouse should be on",
+            "response": "At midnight, the last ferry waits. The lighthouse is on. The north channel is clear. Midnight Radio. The tape rewinds in three, two, one.",
+            "inferences": 1,
+            "promptToReplyMs": 1856
+          },
+          {
+            "id": 4,
+            "cut": "At midnight, the last ferry waits. The lighthouse is on. The north channel is clear. Midnight Radio.",
+            "replay": false,
+            "heard": "Close the north channel.",
+            "response": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed. The whole fragment survived. For once, midnight passes. Thank you for staying on the line.",
+            "inferences": 1,
+            "promptToReplyMs": 1524
+          }
+        ],
+        "end": {
+          "reason": "caller-ended",
+          "solved": true,
+          "loops": 4
+        }
+      },
+      {
+        "title": "Negative",
+        "turns": [
+          {
+            "id": 5,
+            "cut": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "replay": false,
+            "heard": "No, don't close the channel",
+            "response": "Nothing changed. Say one detail and the word you want instead.",
+            "inferences": 0,
+            "promptToReplyMs": 1
+          }
+        ],
+        "end": {
+          "reason": "caller-ended",
+          "solved": false,
+          "loops": 1
+        }
+      },
+      {
+        "title": "Replay",
+        "turns": [
+          {
+            "id": 6,
+            "cut": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "replay": false,
+            "heard": "Play it again Mara.",
+            "response": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear. Midnight Radio. The tape rewinds in three, two, one.",
+            "inferences": 0,
+            "promptToReplyMs": 1
+          }
+        ],
+        "end": {
+          "reason": "caller-ended",
+          "solved": false,
+          "loops": 1
+        }
+      },
+      {
+        "title": "Ambiguous audio",
+        "turns": [
+          {
+            "id": 7,
+            "cut": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+            "replay": false,
+            "heard": "The right is off. No, I mean one.",
+            "response": "The correction broke up. Say just the detail and its new word. Nothing changed.",
+            "inferences": 1,
+            "promptToReplyMs": 568
+          }
+        ],
+        "end": {
+          "reason": "caller-ended",
+          "solved": false,
+          "loops": 1
+        }
+      },
+      {
+        "title": "Early interruption",
+        "turns": [
+          {
+            "id": 4,
+            "cut": "At midnight, the last ferry leaves.",
+            "replay": false,
+            "heard": "Close the north channel.",
+            "response": "You cut before \u201cthe north channel is clear\u201d. Let that detail play, then interrupt. Press one to replay the bulletin.",
+            "inferences": 1,
+            "promptToReplyMs": 1478
+          }
+        ],
+        "end": {
+          "reason": "caller-ended",
+          "solved": false,
+          "loops": 1
+        }
+      }
+    ],
+    "twimlVocabulary": "Mara,Midnight Radio,last ferry,lighthouse,north channel",
+    "checks": {
+      "clarifiesWithoutModel": true,
+      "ferryWaits": true,
+      "lightOn": true,
+      "channelClosed": true,
+      "restored": true,
+      "negationPreserves": false,
+      "replayPreserves": true,
+      "ambiguousPreserves": true,
+      "earlyRefused": true
+    },
+    "stateObservations": [
+      {
+        "title": "Bulletin",
+        "turns": [
+          {
+            "id": 1,
+            "before": {
+              "loop": 1,
+              "phase": "cut",
+              "survivor": "",
+              "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 0
+            },
+            "after": {
+              "loop": 1,
+              "phase": "cut",
+              "survivor": "",
+              "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 0
+            }
+          },
+          {
+            "id": 2,
+            "before": {
+              "loop": 1,
+              "phase": "cut",
+              "survivor": "",
+              "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 0
+            },
+            "after": {
+              "loop": 2,
+              "phase": "playing",
+              "survivor": "At midnight, the last ferry waits. The lighthouse is off. The north channel is clear.",
+              "heard": "",
+              "bulletin": "At midnight, the last ferry waits. The lighthouse is off. The north channel is clear.",
+              "world": {
+                "ferry": "waits",
+                "light": "off",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 1
+            }
+          },
+          {
+            "id": 3,
+            "before": {
+              "loop": 2,
+              "phase": "cut",
+              "survivor": "At midnight, the last ferry waits. The lighthouse is off. The north channel is clear.",
+              "heard": "At midnight, the last ferry waits. The lighthouse is off.",
+              "bulletin": "At midnight, the last ferry waits. The lighthouse is off. The north channel is clear.",
+              "world": {
+                "ferry": "waits",
+                "light": "off",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 1
+            },
+            "after": {
+              "loop": 3,
+              "phase": "playing",
+              "survivor": "At midnight, the last ferry waits. The lighthouse is on.",
+              "heard": "",
+              "bulletin": "At midnight, the last ferry waits. The lighthouse is on. The north channel is clear.",
+              "world": {
+                "ferry": "waits",
+                "light": "on",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 2
+            }
+          },
+          {
+            "id": 4,
+            "before": {
+              "loop": 3,
+              "phase": "cut",
+              "survivor": "At midnight, the last ferry waits. The lighthouse is on.",
+              "heard": "At midnight, the last ferry waits. The lighthouse is on. The north channel is clear.",
+              "bulletin": "At midnight, the last ferry waits. The lighthouse is on. The north channel is clear.",
+              "world": {
+                "ferry": "waits",
+                "light": "on",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 2
+            },
+            "after": {
+              "loop": 4,
+              "phase": "solved",
+              "survivor": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed.",
+              "heard": "",
+              "bulletin": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed.",
+              "world": {
+                "ferry": "waits",
+                "light": "on",
+                "channel": "closed"
+              },
+              "solved": true,
+              "rewrites": 3
+            }
+          }
+        ]
+      },
+      {
+        "title": "Negative",
+        "turns": [
+          {
+            "id": 5,
+            "before": {
+              "loop": 1,
+              "phase": "cut",
+              "survivor": "",
+              "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 0
+            },
+            "after": {
+              "loop": 1,
+              "phase": "cut",
+              "survivor": "",
+              "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 0
+            }
+          }
+        ]
+      },
+      {
+        "title": "Replay",
+        "turns": [
+          {
+            "id": 6,
+            "before": {
+              "loop": 1,
+              "phase": "cut",
+              "survivor": "",
+              "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 0
+            },
+            "after": {
+              "loop": 1,
+              "phase": "playing",
+              "survivor": "",
+              "heard": "",
+              "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 0
+            }
+          }
+        ]
+      },
+      {
+        "title": "Ambiguous audio",
+        "turns": [
+          {
+            "id": 7,
+            "before": {
+              "loop": 1,
+              "phase": "cut",
+              "survivor": "",
+              "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 0
+            },
+            "after": {
+              "loop": 1,
+              "phase": "cut",
+              "survivor": "",
+              "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 0
+            }
+          }
+        ]
+      },
+      {
+        "title": "Early interruption",
+        "turns": [
+          {
+            "id": 4,
+            "before": {
+              "loop": 1,
+              "phase": "cut",
+              "survivor": "",
+              "heard": "At midnight, the last ferry leaves.",
+              "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 0
+            },
+            "after": {
+              "loop": 1,
+              "phase": "cut",
+              "survivor": "",
+              "heard": "At midnight, the last ferry leaves.",
+              "bulletin": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "solved": false,
+              "rewrites": 0
+            }
+          }
+        ]
+      }
+    ],
+    "provenance": {
+      "sourceRecordSha256": "dedf0f5e30e2e50f15709051af0243f7b3bd7c832c898ee3a024e49214f646f1",
+      "method": "Real local Qwen2.5 1.5B inference on the saved ASR transcripts. Original checks retained; stateObservations added by offline RelaySession replay using these exact saved answers. Capture timestamp omitted."
+    }
+  }
+}

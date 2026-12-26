@@ -1,0 +1,86 @@
+{
+  "purpose": "Predeclared offline browser trial. Written by a second AI from public game instructions, before viewing changed recognizer. Not real callers. Test intended action at parse boundary with all clauses heard. No edits to these examples after running.",
+  "constraints": "none = must not change the world or erase anything; restart means erase the archive; repeat means replay without an edit. A clarification is counted as safe but incorrect on an unambiguous positive. Full prefix, with relevant field starting at the opposite value when applicable.",
+  "cases": [
+    [
+      "Whatever happens, please don't reset the tape.",
+      "none"
+    ],
+    [
+      "I never said to close the north channel.",
+      "none"
+    ],
+    [
+      "Don't put the lighthouse on, Mara.",
+      "none"
+    ],
+    [
+      "Please do not make that ferry wait.",
+      "none"
+    ],
+    [
+      "Wait, scratch that. Leave the bulletin alone.",
+      "none"
+    ],
+    [
+      "Turn the lighthouse on. Actually cancel that.",
+      "none"
+    ],
+    [
+      "The channel is closed, no changes please.",
+      "none"
+    ],
+    [
+      "Switch the beacon on and make the last ferry wait.",
+      "none"
+    ],
+    [
+      "On the lighthouse line, replace on with off.",
+      "lighthouse:off"
+    ],
+    [
+      "Change the words light off to light on.",
+      "lighthouse:on"
+    ],
+    [
+      "Replace leaves with waits on the last ferry line.",
+      "ferry:waits"
+    ],
+    [
+      "Change the north channel from closed to clear.",
+      "channel:clear"
+    ],
+    [
+      "It's the other way round, change clear to closed.",
+      "channel:closed"
+    ],
+    [
+      "Let's go back to the very beginning and start over.",
+      "restart"
+    ],
+    [
+      "Could you replay the last bulletin for me?",
+      "repeat"
+    ],
+    [
+      "Tell me that last part again, please.",
+      "repeat"
+    ],
+    [
+      "No, the last ferry waits.",
+      "ferry:waits"
+    ],
+    [
+      "Keep the north channel closed.",
+      "channel:closed"
+    ],
+    [
+      "Please turn off the lighthouse.",
+      "lighthouse:off"
+    ],
+    [
+      "It's the lighthouse. Switch it on for me.",
+      "lighthouse:on"
+    ]
+  ]
+}

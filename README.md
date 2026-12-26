@@ -8,6 +8,8 @@ Mara reads a corrupted midnight bulletin. The caller interrupts a wrong detail, 
 
 The playable slice has three changes. The last ferry must wait, the lighthouse must be on, and the north channel must be closed. Keep all three inside one surviving fragment to restore the bulletin.
 
+Select **What would a later cut save?** beside the surviving fragment to try **One correction. Two midnights.** Move a whole-word cut across the same practice bulletin. Two independent replays of the story engine show the same ferry correction losing or preserving earlier light and channel repairs. Either ending can use the existing recording. The practice tape never edits your archive; opening it stops playback, and Play bulletin returns to your game.
+
 ## Current state
 
 - Working browser simulation with a deterministic story engine, scripted intent recognition and a fresh archive in each tab.
@@ -37,6 +39,8 @@ Open http://127.0.0.1:4317. A key, telephone number and paid service are unneces
 3. Enter “the ferry waits” and select **Say it**.
 4. In the next loop, cut after “lighthouse is off” and say “turn the lighthouse on”.
 5. In the next loop, cut after “north channel is clear” and say “the north channel is closed”.
+
+During a cut, a line such as “the ferry waits” counts as dictation. It can change the tape even without the verb “change”. To discuss the bulletin without editing, ask for a hint. See [the caller audit](docs/callers.md) for examples where this rule disagrees with how a reader interpreted the same text.
 
 The **What survives** panel and event log explain every change. Ask for a hint at any stage. The rehearsal is usable with keyboard and captions. Audio is off by default. Refreshing opens a new synthetic session.
 
@@ -88,6 +92,12 @@ The `GET /api/status` endpoint distinguishes configuration from live verificatio
 
 Only a cut belonging to the current bulletin can authorize an edit. A partial word cannot authorize changing the whole detail. Unknown facts and invalid model output leave the archive unchanged.
 
+The browser and phone share conservative English constraints for cancellations, negation and explicit replacement direction. Negative or ambiguous instructions ask for one affirmative correction. A model proposal must agree with a recognized explicit command, and cannot invent an archive reset from an unrelated utterance. This is a bounded grammar, not a guarantee of understanding arbitrary English. Clear final self-corrections remain supported. A ConversationRelay error now cancels pending inference and sends one end-session frame; the signed end callback hangs up instead of leaving rejected speech unanswered until the call limit. That failure path has only been verified with synthetic frames.
+
+The [iteration 26 receipt](docs/iteration-26.md) separates the first blind text trial from later regression fixes. None of its scores measures human callers or live speech recognition.
+
+The [second input-safety receipt](docs/iteration-26-round2.md) records clause-aware negation, reported speech, alias conflicts and cancellation. An explicit cancellation now revokes the caught fragment without erasing saved repairs; replay and cut again before making another edit.
+
 [ConversationRelay reports interruptions during speech](https://www.twilio.com/docs/voice/conversationrelay/websocket-messages#interrupt-message). Without an extra line after “clear”, a player who waited for the final word could miss the opportunity to cut. Mara now counts down on air. Catching any part of that closing line saves only the heard bulletin. The sign-off cannot become a clue. If playback already ended, press 1 to try again.
 
 When Mara recognises two corrections in the same request, she keeps the cut and asks which change to make. This [local check](server/one-change.js) runs before model inference. It understands some English instruction patterns and short lists. It cannot catch every ambiguous sentence. [Compare two real local models](docs/clarification.md) on synthetic English transcripts, including lists without punctuation.
@@ -128,6 +138,7 @@ npm run check
 npm test
 node scripts/replay-intents.mjs
 node scripts/replay-revisions.mjs
+node scripts/replay-callers.mjs
 node scripts/spoken-run.mjs
 node scripts/spoken-run.mjs --vocabulary
 npm run test:browser

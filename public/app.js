@@ -1,4 +1,5 @@
 import { cueTape, loadTape, tapePlan } from './tape.js';
+import { compareCuts } from './shared/game.js';
 
 const $ = id => document.getElementById(id);
 const controls = ['play', 'cut', 'reset', 'send', 'correction', 'hint'];
@@ -18,6 +19,60 @@ let preparing = false;
 let generation = 0;
 let texture = null;
 let wordText = '';
+let comparisonTrack = null;
+let comparisonTimer = null;
+let comparisonGeneration = 0;
+let comparison = null;
+
+function stopComparison() {
+  comparisonGeneration += 1;
+  comparisonTrack?.stop();
+  comparisonTrack = null;
+  clearTimeout(comparisonTimer);
+  for (const id of ['compare-hear-cut', 'compare-hear-full']) $(id).textContent = 'Hear this ending';
+}
+
+function renderComparison() {
+  stopComparison();
+  comparison = compareCuts(Number($('compare-boundary').value));
+  $('compare-count').textContent = String(comparison.cut.boundary);
+  $('compare-boundary').setAttribute('aria-valuetext', `After ${comparison.cut.boundary} words. ${comparison.cut.lost.length} earlier repairs lost.`);
+  $('compare-source').replaceChildren();
+  comparison.cut.before.split(/\s+/).forEach((word, index) => {
+    const token = document.createElement('span');
+    token.textContent = word + ' ';
+    token.className = index < comparison.cut.boundary ? 'kept-word' : 'lost-word';
+    $('compare-source').append(token);
+  });
+  for (const [key, result] of Object.entries(comparison)) {
+    $(`compare-${key}-memory`).textContent = result.survivor;
+    $(`compare-${key}-result`).textContent = result.lost.length ? `Forgotten: ${result.lost.map(field => field === 'light' ? 'light on' : 'channel closed').join(' and ')}.` : 'Every earlier repair survives. Midnight passes.';
+    $(`compare-${key}-result`).classList.toggle('comparison-loss', Boolean(result.lost.length));
+    const world = result.state.world;
+    $(`compare-${key}-world`).textContent = `Ferry ${world.ferry}. Light ${world.light}. Channel ${world.channel}.`;
+  }
+}
+
+async function hearComparison(key) {
+  stopPlayback();
+  stopComparison();
+  const own = comparisonGeneration;
+  const button = $(`compare-hear-${key}`);
+  button.textContent = 'Loading Mara…';
+  try {
+    await readyAudio();
+    const buffer = await loadTape(audio);
+    if (own !== comparisonGeneration || $('comparison').hidden) return;
+    const result = comparison[key];
+    const plan = tapePlan(result.state.bulletin, result.state.solved);
+    comparisonTrack = cueTape(audio, buffer, plan);
+    button.textContent = 'Playing this ending…';
+    comparisonTimer = setTimeout(stopComparison, (plan.duration + 0.2) * 1000);
+    announce('Practice ending playing. Your archive is unchanged.');
+  } catch {
+    if (own === comparisonGeneration) { button.textContent = 'Sound unavailable'; announce('Sound unavailable. The two fragments remain readable.'); }
+  }
+}
 
 function announce(message) { $('announcer').textContent = message; }
 function respond(message, error = false) { $('response').textContent = message; $('response').classList.toggle('error', error); }
@@ -44,6 +99,7 @@ function setBusy(value) {
   $('reset').disabled = value;
   $('cut').disabled = value || !playing || wordIndex < 0;
   $('hint').disabled = value || !sessionId;
+  $('compare-open').disabled = value || !sessionId;
 }
 
 function renderWords(text) {
@@ -162,6 +218,7 @@ function render() {
 }
 
 function stopPlayback() {
+  stopComparison();
   generation += 1;
   preparing = false;
   track?.stop();
@@ -239,6 +296,9 @@ function finishPlayback() {
 }
 
 async function playSpeech(text) {
+  stopComparison();
+  $('comparison').hidden = true;
+  $('compare-open').setAttribute('aria-expanded', 'false');
   stopPlayback();
   wordIndex = -1;
   renderWords(text);
@@ -338,12 +398,19 @@ async function say(text) {
     if (!result.ok) { respond(result.error, true); announce(result.error); return; }
     $('correction').value = '';
     setBusy(false);
-    if (state.loop > previousLoop) {
+    if (result.reset) {
+      wordIndex = -1;
+      render();
+      respond('A fresh archive. Start the bulletin and interrupt after “ferry leaves”.');
+      $('playing-instruction').textContent = 'Start the tape. Catch a mistake as it plays.';
+      announce('A new archive is ready.');
+    } else if (state.loop > previousLoop) {
       const message = state.solved ? 'The whole bulletin is restored. Hear what your corrections changed.' : result.lost?.length ? 'That change survived, but an earlier fix was outside your cut. Listen to the new loop.' : 'The corrected fragment survived. Listen to the next loop.';
       respond(message);
       announce(message);
       playSpeech(result.speech);
-    } else if (result.speech === state.bulletin) playSpeech(result.speech);
+      $('play').focus({ preventScroll: true });
+    } else if (result.speech === state.bulletin) { playSpeech(result.speech); $('play').focus({ preventScroll: true }); }
     else if (result.speech) { respond(result.speech); announce(result.speech); speakOnDevice(result.speech); }
   } catch (error) { respond(error.message, true); }
   finally { setBusy(false); }
@@ -352,6 +419,7 @@ async function say(text) {
 async function reset() {
   if (busy) return;
   stopPlayback();
+  stopComparison();
   wordIndex = -1;
   setBusy(true);
   try {
@@ -374,6 +442,7 @@ $('caller-form').addEventListener('submit', event => { event.preventDefault(); s
 $('hint').addEventListener('click', () => say('help'));
 $('voice-toggle').addEventListener('change', () => {
   if (!$('voice-toggle').checked) {
+    stopComparison();
     window.speechSynthesis?.cancel();
     track?.stop();
     $('sound-note').textContent = 'Optional sound. Microphone off.';
@@ -386,6 +455,28 @@ $('voice-toggle').addEventListener('change', () => {
   catch { captionsOnly(); }
 });
 $('texture-toggle').addEventListener('change', () => { stopTexture(); if (playing) startTexture(); });
+$('compare-open').addEventListener('click', () => {
+  const open = $('comparison').hidden;
+  $('comparison').hidden = !open;
+  $('compare-open').setAttribute('aria-expanded', String(open));
+  if (open) {
+    const interrupted = playing || preparing;
+    stopPlayback();
+    if (interrupted) {
+      $('machine-status').textContent = 'Tape stopped';
+      $('playing-instruction').textContent = 'Replay your archive when you are ready.';
+      respond('Practice tape opened. Your saved archive is unchanged. Replay it when you return.');
+    }
+    renderComparison();
+    $('compare-boundary').focus({ preventScroll: true });
+    $('comparison').scrollIntoView({ behavior: 'instant', block: 'nearest' });
+  }
+  else stopComparison();
+});
+$('compare-close').addEventListener('click', () => { $('comparison').hidden = true; $('compare-open').setAttribute('aria-expanded', 'false'); stopComparison(); $('compare-open').focus(); });
+$('compare-boundary').addEventListener('input', renderComparison);
+$('compare-hear-cut').addEventListener('click', () => hearComparison('cut'));
+$('compare-hear-full').addEventListener('click', () => hearComparison('full'));
 document.addEventListener('keydown', event => {
   if (event.code !== 'Space' || !playing || event.repeat) return;
   const focus = document.activeElement;
@@ -395,7 +486,7 @@ document.addEventListener('keydown', event => {
 });
 $('rules-open').addEventListener('click', () => { const opened = $('rules').hidden; $('rules').hidden = !opened; $('rules-open').setAttribute('aria-expanded', String(opened)); });
 $('history-toggle').addEventListener('click', () => { const opened = $('history').hidden; $('history').hidden = !opened; $('history-toggle').setAttribute('aria-expanded', String(opened)); });
-window.addEventListener('pagehide', stopPlayback);
+window.addEventListener('pagehide', () => { stopPlayback(); stopComparison(); });
 
 try {
   await request('create');

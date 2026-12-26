@@ -81,7 +81,8 @@ export function createAircheckServer(config = configFromEnv()) {
       const input = String(req.body.text ?? '').trim();
       if (!input || input.length > 1000) return res.status(400).json({ error: 'Use a short correction or ask for a hint.' });
       const intent = scriptedIntent(input);
-      if (intent.action === 'reset') { game = new AircheckGame(); session.game = game; }
+      if (intent.cancel) game.cancelCut();
+      if (intent.action === 'reset') { game = new AircheckGame(); session.game = game; result.reset = true; }
       else if (intent.action === 'hint') speech = game.hint();
       else if (intent.action === 'replay') speech = game.broadcast();
       else if (intent.action === 'edit') {
@@ -106,6 +107,7 @@ export function createAircheckServer(config = configFromEnv()) {
     res.type('text/xml').send(relayResponse(config, 'end'));
   });
 
+  app.use('/shared', express.static(path.join(ROOT, 'shared'), { maxAge: 0 }));
   app.use(express.static(path.join(ROOT, 'public'), { maxAge: 0 }));
   app.use((error, req, res, next) => res.status(error.type === 'entity.too.large' ? 413 : 400).json({ error: 'The request could not be read. Use the rehearsal controls and try again.' }));
   const server = createServer(app);

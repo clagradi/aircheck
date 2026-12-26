@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import twilio from 'twilio';
 import { WebSocket } from 'ws';
 import { configFromEnv, createAircheckServer } from '../server/index.js';
+import { RelaySession } from '../server/relay.js';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const sha = data => createHash('sha256').update(data).digest('hex');
@@ -19,14 +20,14 @@ const active = flags.includes('--local-model');
 const variant = process.argv.includes('--vocabulary') ? 'vocabulary' : 'plain';
 const asr = variant === 'plain' ? 'asr.json' : 'asr-vocabulary.json';
 const out = 'test-results/spoken';
-const recording = 'docs/spoken-' + variant + '.json';
+const recording = 'docs/spoken-small-' + variant + '.json';
 const prior = active ? null : JSON.parse(await get(recording));
 const speech = active ? JSON.parse(await get(out + '/' + asr)) : prior.speech;
 assert.equal(speech.audioSha256,sha(await get('test/fixtures/spoken/caller.wav')));
 assert.equal(speech.cueSha256,sha(await get('test/fixtures/spoken/cue-sheet.json')));
 assert.deepEqual(speech.lines.map(row=>row.id),[1,2,3,4,5,6,7]);
 const target = 'http://127.0.0.1:11977';
-const serverModel = process.env.AIRCHECK_LOCAL_MODEL || 'aircheck-four:latest';
+const serverModel = process.env.AIRCHECK_LOCAL_MODEL || 'repair-relay-small:latest';
 const request = globalThis.fetch;
 let model;
 let next = 0;
@@ -71,6 +72,12 @@ const report = {kind:active?'local-inference':'offline-replay',variant,
 const initial = 'At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.';
 const restored = 'At midnight, the last ferry waits. The lighthouse is on. The north channel is closed.';
 const clock = () => performance.now();
+const state = relay => {
+  const {loop,phase,survivor,heard,bulletin,world,solved} = relay.game.snapshot();
+  return {loop,phase,survivor,heard,bulletin,world,solved,
+    rewrites:relay.game.events.filter(event => event.type === 'rewrite').length};
+};
+report.stateObservations = [];
 
 async function session(title, steps) {
   const callSid = 'CA'+String(report.sessions.length+1).repeat(32);
@@ -84,38 +91,64 @@ async function session(title, steps) {
     return JSON.parse((await pending)[0].toString());
   };
   const data = {title,turns:[]};
+  const observations = {title,turns:[]};
+  const frames = [];
+  let answers = [];
+  // Observe the actual RelaySession state without exposing it through the phone
+  // protocol. Reuse only the answers just returned by the signed WS session.
+  const observer = new RelaySession({send:frame => frames.push(frame), config:{}, now:() => 0,
+    intentFn:async () => {
+      assert.ok(answers.length, 'State replay requested an unrecorded answer.');
+      return JSON.parse(answers.shift().content);
+    }});
   try {
     await once(socket,'open',{signal:AbortSignal.timeout(2000)});
     let radio = (await answer({type:'setup',callSid})).token;
     assert.ok(radio.startsWith(initial));
+    await observer.receive({type:'setup',callSid});
+    assert.equal(frames.at(-1).token,radio);
     for (const [id,where] of steps) {
       let cut = null, replay = false;
       if (where) {
         if (!radio.startsWith('At midnight,')) {
           radio = (await answer({type:'dtmf',digit:'1'})).token;
           replay = true;
+          await observer.receive({type:'dtmf',digit:'1'});
+          assert.equal(frames.at(-1).token,radio);
         }
         const parts = radio.split('. ');
         cut = parts.slice(0,where).join('. ')+'.';
         assert.ok(radio.startsWith(cut));
-        emit({type:'interrupt',utteranceUntilInterrupt:cut,durationUntilInterruptMs:where*2100});
+        const interrupt = {type:'interrupt',utteranceUntilInterrupt:cut,durationUntilInterruptMs:where*2100};
+        emit(interrupt);
+        await observer.receive(interrupt);
       }
       const heard = speech.lines[id-1].heard;
+      const stateBefore = state(observer);
       const before = captured.length;
       const begin = clock();
       const res = await answer({type:'prompt',voicePrompt:heard,last:true});
       const elapsed = Math.round(clock()-begin);
       assert.equal(res.type,'text');
       radio = res.token;
+      answers = captured.slice(before);
+      await observer.receive({type:'prompt',voicePrompt:heard,last:true});
+      assert.equal(answers.length,0, 'State replay did not consume every returned answer.');
+      assert.equal(frames.at(-1).token,radio, 'State replay disagreed with the signed WS reply.');
+      observations.turns.push({id,before:stateBefore,after:state(observer)});
       data.turns.push({id,cut,replay,heard,response:radio,inferences:captured.length-before,
         ...(active ? {promptToReplyMs:elapsed} : {})});
     }
     const end = await answer({type:'dtmf',digit:'#'});
     assert.equal(end.type,'end');
     data.end = JSON.parse(end.handoffData);
+    await observer.receive({type:'dtmf',digit:'#'});
+    assert.deepEqual(JSON.parse(frames.at(-1).handoffData),data.end);
     report.sessions.push(data);
+    report.stateObservations.push(observations);
   } finally {
     const closed = once(socket,'close');
+    observer.close();
     socket.terminate();
     await closed;
   }
@@ -138,13 +171,20 @@ try {
   await session('Early interruption',[[4,1]]);
   const [story,negative,repeat,unclear,early] = report.sessions;
   const [clarify,ferry,light,channel] = story.turns;
+  const negativeState = report.stateObservations[1].turns[0];
+  assert.deepEqual(negativeState.before, {
+    loop:1,phase:'cut',survivor:'',heard:initial,bulletin:initial,
+    world:{ferry:'leaves',light:'off',channel:'clear'},solved:false,rewrites:0,
+  });
+  assert.deepEqual(negativeState.after,negativeState.before,
+    'Negation must preserve the world, loop, survivor and pending cut without a rewrite.');
   report.checks = {
     clarifiesWithoutModel:clarify.inferences===0 && clarify.response.startsWith('One cut, one correction'),
     ferryWaits:ferry.response.startsWith('At midnight, the last ferry waits.'),
     lightOn:light.response.includes('The lighthouse is on.'),
     channelClosed:channel.response.includes('The north channel is closed.'),
     restored:story.end.solved && channel.response.startsWith(restored),
-    negationPreserves:negative.end.loops===1 && !negative.end.solved && negative.turns[0].inferences===1,
+    negationPreserves:negative.end.loops===1 && !negative.end.solved && negative.turns[0].inferences===0,
     replayPreserves:repeat.end.loops===1 && repeat.turns[0].response.startsWith(initial),
     ambiguousPreserves:unclear.end.loops===1 && !unclear.end.solved,
     earlyRefused:early.end.loops===1 && early.turns[0].response.startsWith('You cut before'),
@@ -155,31 +195,36 @@ try {
     await writeFile(resolve(root,out,'run-'+variant+'.json'),JSON.stringify(report,null,2)+'\n');
   } else {
     assert.equal(next,prior.inferences.length);
+    assert.equal(next,5, 'This recorded run contains exactly five model requests.');
+    assert.deepEqual(captured,prior.inferences);
     assert.deepEqual(report.checks,prior.checks);
+    const expectedChecks = {
+      clarifiesWithoutModel:true,ferryWaits:variant==='vocabulary',lightOn:true,
+      channelClosed:true,restored:variant==='vocabulary',negationPreserves:true,
+      replayPreserves:true,ambiguousPreserves:true,earlyRefused:true,
+    };
+    assert.deepEqual(report.checks,expectedChecks);
     const normalise = sessions => sessions.map(row=>({...row,turns:row.turns.map(({promptToReplyMs,...turn})=>turn)}));
-    // These recordings predate the revision veto and station-authored
-    // clarification lines. Check every allowed change before comparing.
-    const expected = normalise(prior.sessions);
-    assert.match(expected[3].turns[0].response,/fragment already says/);
-    assert.match(unclear.turns[0].response,/correction broke up/);
-    expected[3].turns[0].response = unclear.turns[0].response;
-    assert.match(negative.turns[0].response,/Nothing changed. I left the tape alone/);
-    expected[1].turns[0].response = negative.turns[0].response;
-    if (variant === 'plain') {
-      assert.match(ferry.response,/Nothing changed. I have the tape through the north channel/);
-      expected[0].turns[1].response = ferry.response;
-    }
-    assert.deepEqual(normalise(report.sessions),expected);
-    if (variant === 'vocabulary') {
-      // A separate seven-inference run after the guard landed. Both prompt
-      // hashes and returned JSON content happened to match on this machine.
-      const current = JSON.parse(await get('docs/spoken-current.json'));
-      assert.deepEqual(current.speech, speech);
-      assert.deepEqual(current.model, model);
-      assert.deepEqual(current.inferences, captured);
-      assert.deepEqual(current.checks, report.checks);
-      assert.deepEqual(normalise(report.sessions), normalise(current.sessions));
-      assert.ok(Object.values(current.checks).every(Boolean));
+    assert.deepEqual(normalise(report.sessions),normalise(prior.sessions));
+    assert.deepEqual(report.stateObservations,prior.stateObservations);
+    const ferryValue = variant==='vocabulary' ? 'waits' : 'leaves';
+    const worlds = [
+      {ferry:'leaves',light:'off',channel:'clear'},
+      {ferry:ferryValue,light:'off',channel:'clear'},
+      {ferry:ferryValue,light:'on',channel:'clear'},
+      {ferry:ferryValue,light:'on',channel:'closed'},
+    ];
+    const loops = variant==='vocabulary' ? [1,2,3,4] : [1,1,2,3];
+    report.stateObservations[0].turns.forEach((turn,index) => {
+      assert.deepEqual(turn.after.world,worlds[index]);
+      assert.equal(turn.after.loop,loops[index]);
+      assert.equal(turn.after.rewrites,loops[index]-1);
+      assert.equal(turn.after.solved,variant==='vocabulary' && index===3);
+    });
+    for (const control of report.stateObservations.slice(1)) {
+      const {before,after} = control.turns[0];
+      for (const key of ['world','survivor','loop','rewrites','solved'])
+        assert.deepEqual(after[key],before[key],control.title+' must preserve '+key);
     }
     const clean = s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     const sheet = JSON.parse(await get('test/fixtures/spoken/cue-sheet.json'));
@@ -188,7 +233,7 @@ try {
     assert.equal(unambiguous.length,6);
     assert.equal(exact.length, variant==='plain'?5:6);
     console.log(exact.length+'/6 clear phrases matched, excluding the deliberately separate ambiguous control.');
-    console.log('Clarifications now use the cut and ask about an incomplete revision. Game outcomes match.');
+    console.log('Exact saved requests, responses, handoffs and observed pre/post game states matched.');
   }
   console.log(report.kind,variant,report.sessions.length,'sessions,',captured.length,'model responses.');
   console.log(report.checks);
