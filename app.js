@@ -1,4 +1,5 @@
 import { cueTape, loadTape, tapePlan } from './tape.js';
+import { attachFlip } from './flip.js';
 import { compareCuts } from './shared/game.js';
 
 const $ = id => document.getElementById(id);
@@ -93,6 +94,8 @@ async function request(action, body = {}) {
 
 function setBusy(value) {
   busy = value;
+  $('b-open').disabled = value;
+  $('b-invite').disabled = value;
   $('send').disabled = value || !sessionId;
   $('correction').disabled = value || !sessionId;
   $('play').disabled = value || !sessionId;
@@ -504,3 +507,11 @@ try {
   respond(error.message, true);
   $('reset').disabled = false;
 }
+
+attachFlip(() => {
+  if (playing || preparing) {
+    stopPlayback();
+    $('machine-status').textContent = 'Tape stopped';
+    $('playing-instruction').textContent = 'Press Play to hear side A again.';
+  } else stopComparison();
+});

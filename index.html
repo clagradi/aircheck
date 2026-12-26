@@ -8,6 +8,7 @@
   <title>AIRCheck — The last transmission</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./flip.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -15,6 +16,7 @@
   <header class="masthead">
     <a class="wordmark" href="./" aria-label="AIRCheck home"><svg aria-hidden="true" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14"/><path d="M9 21V13m5 12V9m6 18V7m5 14V13"/></svg>AIRCheck</a>
     <p>A playable transmission from the midnight archive</p>
+    <button type="button" aria-haspopup="dialog" id="b-open"><span aria-hidden="true">↻</span> Side B</button>
     <button class="quiet-button" id="rules-open" aria-expanded="false" aria-controls="rules">How to play <span aria-hidden="true">?</span></button>
   </header>
 
@@ -112,11 +114,120 @@
       <p class="comparison-note">A separate practice tape. Your archive is unchanged. Hear either ending with the existing recording.</p>
     </section>
 
-    <section class="ending" id="ending" hidden aria-labelledby="ending-title"><span aria-hidden="true">✦</span><div><h2 id="ending-title">For once, midnight passes.</h2><p>The ferry waits. A light crosses the water. Three small corrections, kept on one scrap of tape.</p></div><button id="ending-replay">Hear the restored bulletin</button></section>
+    <section class="ending" id="ending" hidden aria-labelledby="ending-title"><span aria-hidden="true">✦</span><div><h2 id="ending-title">For once, midnight passes.</h2><p>The ferry waits. A light crosses the water. Three small corrections, kept on one scrap of tape.</p></div><button id="ending-replay">Hear the restored bulletin</button><button type="button" aria-haspopup="dialog" id="b-invite">Try side B</button></section>
 
     <section class="phone-note" aria-label="Phone version"><div><h2>One voice. One interruption. A different night.</h2><p>The phone version uses Twilio ConversationRelay to catch the reported spoken fragment. A configured language model interprets your correction. The story engine decides what can change.</p></div><div class="phone-status"><span class="status-dot" aria-hidden="true"></span><p id="phone-status">Phone service has not been configured.</p></div></section>
     <footer><span>AIRCheck · An original fictional puzzle</span><span>Scripted browser rehearsal. Mara’s bulletin is prerecorded with an AI voice. Phone test pending.</span></footer>
   </main>
   <div class="sr-only" role="status" aria-live="polite" id="announcer"></div>
+  <dialog id="flip" aria-modal="true" aria-labelledby="b-title" aria-describedby="b-rule">
+    <div class="b-deck">
+      <div class="b-bar">
+        <p><svg aria-hidden="true" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14"/><path d="M9 21V13m5 12V9m6 18V7m5 14V13"/></svg>AIRCheck</p>
+        <span>Channel 07 &nbsp; / &nbsp; Midnight Radio</span>
+        <button type="button" id="b-close" autofocus><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M17 10H3m6-6-6 6 6 6"/></svg> Flip to side A</button>
+      </div>
+      <div class="b-stage">
+        <section class="b-poster" aria-label="The old broadcast">
+          <div class="b-head">
+            <p class="b-eyebrow">Side B &nbsp; / &nbsp; One correction</p>
+            <h2 id="b-title">Yesterday cuts in.</h2>
+            <p id="b-rule">Cut Mara off and fix one word. If yesterday’s broadcast gets through, its last complete line wins.</p>
+          </div>
+          <div class="b-landscape" id="b-harbour">
+            <svg class="b-sea" viewBox="0 0 510 262" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="b-sky" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#112c40"/><stop offset=".58" stop-color="#33596c"/><stop offset="1" stop-color="#f8a775"/></linearGradient>
+              <linearGradient id="b-ocean" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#477384"/><stop offset=".35" stop-color="#21495c"/><stop offset="1" stop-color="#0d273c"/></linearGradient>
+              <linearGradient id="b-gold"><stop stop-color="#fff5b0" stop-opacity=".85"/><stop offset="1" stop-color="#fff3a7" stop-opacity=".04"/></linearGradient>
+              <pattern id="b-waves" width="147" height="22" patternUnits="userSpaceOnUse"><path d="M0 10h34m28 0h8m12-7h29m10 11h18M22 18h43m-47-15h8" stroke="#99bdc5" opacity=".24" stroke-linecap="round" stroke-width="1.5"/></pattern>
+              <g id="b-star"><path d="M0-4V4M-4 0H4" stroke="currentColor"/><circle r="1.8" fill="currentColor"/></g>
+              <g id="b-pine"><path d="M0 0l6 23H3l6 12H5l6 13h-22l6-13h-4l6-12h-3Z" fill="#132f41"/></g>
+            </defs>
+            <path fill="url(#b-sky)" d="M0 0H510V181H0z"/>
+            <g color="#f0ddbd" opacity=".81">
+              <use href="#b-star" x="48" y="46"/><use href="#b-star" x="158" y="58"/><use href="#b-star" x="234" y="32"/><use href="#b-star" x="325" y="71"/><use href="#b-star" x="471" y="48"/>
+              <path d="M18 65h2m19 21h2m36-66h1m63 15h1m37 69h2m14-28h2m31-21h1m42 45h2m16-71h2m25 16h1m-56 17h1m112 32h2m52-74h1m12 74h2m32-68h2m8 57h2" stroke="currentColor" stroke-width="1.6"/>
+            </g>
+            <circle cx="392" cy="58" r="32" fill="#ffda93"/>
+            <path d="M362 62h19m-14 3h18m12 8h30m-20 4h13" stroke="#f8bd73" stroke-width="2"/>
+            <path d="M274 102h102m-90-4h55m16-7h65m14 21h55m-306-1h62m-23 4h34M3 96h57m199 31h30" stroke="#fed3a1" opacity=".37" stroke-linecap="round" stroke-width="2"/>
+            <path d="M0 155l32-40 24 24 38-9 24 9 23-5 34 14 29-8 9 6 24 3 19-4 22 4 25-8 19 3 42-19 34 11 38-17 17 10 57-23v70H0Z" fill="#4a6470"/>
+            <path d="M0 157l71-24 35 6 34-1 35 9 31 16 41 2 47-8 17 4 38-13 12 4 46-18 17 3 31-23 36 4 19-8v63H0Z" fill="#274658"/>
+            <path d="M0 167H510V262H0z" fill="url(#b-ocean)"/>
+            <path d="M0 169H510V262H0z" fill="url(#b-waves)"/>
+            <path d="M357 170h66m-61 4h37m-17 4h26m-45 3h25m-3 5h31m-43 5h24m-16 7h30m-14 10h10m-40 7h33m-8 8h23m-37 11h32m-19 10h10m-24 8h13" stroke="#f4b77a" stroke-width="2.5" opacity=".73" stroke-linecap="round"/>
+            <path d="M429 165l29-17 17 2 35-30v56h-68l10-6Z" fill="#122d42"/>
+            <use href="#b-pine" x="487" y="109"/><use href="#b-pine" x="502" y="95"/>
+            <use href="#b-pine" x="30" y="101"/><use href="#b-pine" x="12" y="90"/><use href="#b-pine" x="50" y="123"/>
+            <g class="b-beam"><path d="M109 65 510 67v120L109 70Z" fill="url(#b-gold)"/><circle cx="109" cy="68" r="22" fill="#ffdb83" opacity=".24"/></g>
+            <g stroke="#0a2436" stroke-width="2">
+              <path d="M99 81 89 153h40l-10-72Z" fill="#ffedcd"/>
+              <path d="m99 87 22 12 2 16-26-12Zm-4 29 30 17 3 16-35-16Z" fill="#bd5c3c" stroke="none"/>
+              <path d="M94 78h30v6H94zM100 60h18v18h-18z" fill="#142d40"/>
+              <path d="M95 60h28l-14-12Z" fill="#d55c3b"/><path d="M109 48V39m-20 29v10h40V68m-40 2h40"/>
+              <path d="M105 64h8v9h-8z" class="b-lens" fill="#61778a" stroke="none"/>
+              <path d="M51 128h34v24H51z" fill="#c8cfbb"/><path d="M46 129h44l-9-11H56z" fill="#c05c43"/>
+              <path d="M63 139h14" stroke-dasharray="5 4" stroke-width="6" stroke="#fdda8c"/>
+            </g>
+            <path d="M0 139 33 137l24 7 28-2 12 6 27-4 25 15 13-1 23 22 15 6H0Z" fill="#102c3e"/>
+            <path d="M0 177 24 163l20 1 36-9 26 5 7 5 17-5 38 28-40 3-9 6H0Z" fill="#0b2132"/>
+            <path d="M7 192h49m75-4h32m-118 6h56m-86 7h59m61-5h10" stroke="#7ea1ab" stroke-width="2" opacity=".65"/>
+            <g class="b-boat">
+              <path d="M166 218h108l21-3-12 13H181Z" fill="#081f31"/>
+              <path d="M181 201h94v17h-94z" fill="#f3e7d4"/>
+              <path d="M209 189h43v13h-43z" fill="#c4d2cb"/>
+              <path d="M193 193h9v9h-9zM249 178h2v13h-2Z" fill="#142d3d"/>
+              <path d="M188 208h83m-56-13h32" stroke="#193a4c" stroke-dasharray="6 4" stroke-width="5"/>
+              <path d="M189 208h16m6 0h7m14 0h20m-37-13h12" stroke="#ffbe58" stroke-dasharray="6 4" stroke-width="5"/>
+              <path d="M180 217h102m-104-16h97m-70-12h52" stroke="#d56840" stroke-width="3"/><circle cx="250" cy="177" r="2" fill="#ffdea1"/>
+              <path d="M126 230h91m13 0h64m-109 5h59m-122-9h37" stroke="#b1d1d2" stroke-width="1.7" opacity=".6"/>
+            </g>
+            <g class="b-beacon"><path d="M433 211 437 194l7 17m-12-5h12m-5-8v-24" stroke="#0a2437" stroke-width="3"/><path d="M425 210h27l-5 7h-17Z" fill="#c05c3f"/><path class="b-x" stroke="#ff8758" stroke-width="5" d="m430 163 18 18m0-18-18 18"/></g>
+            <path d="M0 243 24 228l27-2 31 13 32 6 35 17H0ZM397 262l32-18 20 1 28-17 33-4v38Z" fill="#0b2233"/>
+          </svg>
+            <div class="b-dial"><span id="b-frequency">23:59</span><span>North harbour</span></div>
+          </div>
+          <div id="b-goal"><strong>Goal</strong> &nbsp; Ferry waiting, lighthouse on, north channel closed.</div>
+        </section>
+        <section class="b-studio" aria-labelledby="b-play-label">
+          <div class="b-plate">
+            <div class="b-live"><span id="b-play-label">Mara’s tape</span><span id="b-count">00 / 28</span></div>
+            <div id="b-script" class="b-script"></div>
+            <span class="sr-only" id="b-unheard">The old broadcast is obscured. Play it to hear the last line, or choose Cut without a timer for a full transcript.</span>
+            <div class="b-strip" aria-hidden="true"><div id="b-ruler"></div><i id="b-head"></i></div>
+            <div class="b-ends"><span>Now</span><span>Yesterday</span></div>
+          </div>
+          <div id="b-actions">
+            <div class="b-buttons">
+              <button type="button" id="b-play"><span aria-hidden="true">▶</span> <span id="b-play-copy">Play side B</span></button>
+              <button type="button" id="b-cut" disabled>Cut here <kbd>Space</kbd></button>
+            </div>
+            <div class="b-options">
+              <label><input id="b-sound" type="checkbox" checked>Mara’s voice</label>
+              <button type="button" class="b-link" id="b-slow">Cut without a timer</button>
+            </div>
+            <div id="b-scrub" hidden>
+              <label for="b-position">Cut after <output id="b-word" for="b-position"></output></label>
+              <input id="b-position" type="range" min="1" max="28" value="1" step="1">
+            </div>
+          </div>
+          <form id="b-fix" hidden>
+            <label for="b-line">Your correction for Mara</label>
+            <div><input id="b-line" type="text" autocomplete="off" maxlength="180" required placeholder="Type a corrected line"><button>Say it</button></div>
+          </form>
+          <div class="b-feedback">
+            <p role="status" id="b-response" aria-atomic="true">Follow the words. Cut after one you want to keep.</p>
+            <div class="b-after">
+              <button type="button" class="b-link" id="b-again" hidden>Try another cut</button>
+              <button type="button" class="b-link" id="b-listen" hidden>Hear the result</button>
+              <button type="button" class="b-link" id="b-hint">Need a hint?</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p class="b-note">Browser rehearsal · Prerecorded AI voice · No microphone or phone call. Your side A recording stays here.</p>
+    </div>
+  </dialog>
 </body>
 </html>
