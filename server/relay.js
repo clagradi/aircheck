@@ -1,11 +1,11 @@
-import { AircheckGame, constrainIntent, intentConstraint } from '../shared/game.js';
+import { AircheckGame, FACTS, constrainIntent, intentConstraint } from '../shared/game.js';
 import { inferIntent } from './ai.js';
 import { oneChangePrompt } from './one-change.js';
 import { reviewRevision } from './revision.js';
 
 // A caller needs time to interrupt after hearing the final word, “clear”.
 // Only a prefix of this exact on-air sign-off may be trimmed from a cut.
-const SIGN_OFF = 'Midnight Radio. The tape rewinds in three, two, one.';
+const SIGN_OFF = 'Midnight Radio. Press one to replay or two for a hint.';
 const REPLAY = ' Press one to replay the bulletin.';
 const words = text => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -23,7 +23,7 @@ function noEdit(game, input) {
   if (game.solved) return 'Midnight passed. The bulletin is safe. Press zero to start a new tape.';
   if (/\b(?:cancel|forget it|never mind|don.t|do not|leave it alone)\b/i.test(input))
     return 'Nothing changed. I left the tape alone.' + REPLAY;
-  if (game.phase !== 'cut') return 'This is Mara. My tape rewinds at midnight. Interrupt a bulletin to save a fragment.' + REPLAY;
+  if (game.phase !== 'cut') return 'This is Mara. Interrupt the bulletin while I’m speaking to save a fragment.' + REPLAY;
   const detail = /\bchannel is (?:closed|clear)\b/i.test(game.heard) ? 'the north channel'
     : /\blighthouse is (?:on|off)\b/i.test(game.heard) ? 'the lighthouse'
     : /\bferry (?:waits|leaves)\b/i.test(game.heard) ? 'the ferry' : null;
@@ -117,6 +117,14 @@ export class RelaySession {
       if (intent.action === 'edit') {
         const result = this.game.edit(intent.field, intent.value);
         if (!result.ok) return this.text(this.game.speak(result.error + REPLAY));
+        if (result.lost.length) {
+          // A receipt is dialogue. It cannot itself authorize a new edit.
+          const world = this.game.world;
+          const line = key => FACTS[key].label + (key === 'ferry' ? ' ' : ' is ') + world[key];
+          const reset = result.lost.map(key => line(key) + ' again.').join(' ');
+          return this.text(this.game.speak(line(intent.field) + '. Your cut was short. ' + reset +
+            ' Let those words play before your next cut.' + REPLAY));
+        }
         return this.broadcast();
       }
       if (intent.action === 'replay' || intent.action === 'reset') return this.broadcast();

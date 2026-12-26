@@ -100,6 +100,8 @@ test('phone clarification does not call inference or consume the cut, and a fina
   assert.equal(inferenceCalls, calls);
   await prompt('ferry wait');
   assert.equal(session.game.world.ferry, 'waits');
+  assert.match(session.game.lastSpeech, /The lighthouse is off again/);
+  await session.receive({ type:'dtmf', digit:'1' }); // Replay after the short-cut receipt.
   await cut(); await prompt('the lighthouse on');
   await cut(); await prompt('keep the north channel open no close it');
   assert.equal(session.game.solved, true);

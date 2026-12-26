@@ -4,7 +4,7 @@ export const FACTS = Object.freeze({
   channel: { before: 'clear', after: 'closed', label: 'The north channel' },
 });
 
-export const INTRO = 'I’m Mara, an AI announcer in a fictional radio puzzle. Interrupt me after a mistake. Say the line with one word corrected. Only what you heard survives midnight.';
+export const INTRO = 'I’m Mara, an AI announcer in a fictional radio puzzle. Keep the ferry waiting, the lighthouse on, and the north channel closed. Interrupt me after a mistake. Say the corrected line. Only the part you heard survives.';
 
 const clean = value => String(value ?? '').replace(/\s+/g, ' ').trim();
 const comparable = value => clean(value).toLowerCase().replace(/[^a-z0-9 ]/g, '');

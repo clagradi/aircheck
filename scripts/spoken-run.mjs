@@ -205,7 +205,15 @@ try {
     };
     assert.deepEqual(report.checks,expectedChecks);
     const normalise = sessions => sessions.map(row=>({...row,turns:row.turns.map(({promptToReplyMs,...turn})=>turn)}));
-    assert.deepEqual(normalise(report.sessions),normalise(prior.sessions));
+    // Preserve the recordings and compare every response, allowing only the
+    // old station outro to change. Model inputs and game states stay exact.
+    const original = ' Midnight Radio. The tape rewinds in three, two, one.';
+    const current = ' Midnight Radio. Press one to replay or two for a hint.';
+    const expected = normalise(prior.sessions);
+    for (const {turns} of expected) for (const turn of turns) {
+      if (turn.response.endsWith(original)) turn.response = turn.response.slice(0,-original.length) + current;
+    }
+    assert.deepEqual(normalise(report.sessions),expected);
     assert.deepEqual(report.stateObservations,prior.stateObservations);
     const ferryValue = variant==='vocabulary' ? 'waits' : 'leaves';
     const worlds = [

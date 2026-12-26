@@ -86,7 +86,8 @@ The `GET /api/status` endpoint distinguishes configuration from live verificatio
 
 ### Phone controls
 
-- Speak over the bulletin to catch a fragment, then state one correction.
+- The station opens with the three goals. Speak over the bulletin to catch a fragment, then state one correction.
+- If a shorter cut erases an earlier correction, Mara names the lost detail. Press 1 to hear the new bulletin. Interrupting the explanation itself cannot change the story.
 - Say “play”, “help” or “start over”.
 - Press 1 to repeat the bulletin, 2 for a hint, 0 to reset, or # to end the session.
 

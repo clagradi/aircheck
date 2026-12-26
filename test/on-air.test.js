@@ -18,7 +18,7 @@ test('the final correctable word always has an interruptible sign-off after it',
   const { last, key, say } = await studio();
   for (const action of [() => {}, () => key('1'), () => say('replay'), () => key('0'), () => say('start over')]) {
     await action();
-    assert.match(last(), /north channel is clear\. Midnight Radio\..+three, two, one\./);
+    assert.match(last(), /north channel is clear\. Midnight Radio\. Press one to replay or two for a hint\.$/);
   }
 });
 
@@ -33,7 +33,7 @@ test('a late interruption can win the game without leaking station copy into the
   await say('The ferry waits');
   await cut(through('lighthouse is off'));
   await say('Turn the lighthouse on');
-  const end = through('Midnight Radio. The tape rewinds in three');
+  const end = through('Midnight Radio. Press one to replay');
   const result = await cut(end.replace(/[.,]/g, '').toLowerCase());
   assert.equal(result.ok, true);
   assert.equal(game.heard, game.bulletin());
@@ -55,7 +55,7 @@ test('a clipped final word still cannot be corrected', async () => {
 
 test('a different ending and a bare sign-off are not evidence of any cut', async () => {
   const { game, cut } = await studio();
-  for (const text of [game.bulletin() + ' Midnight Radio. Other station.', 'Midnight Radio. The tape rewinds']) {
+  for (const text of [game.bulletin() + ' Midnight Radio. Other station.', game.bulletin() + ' Midnight Radio. The tape rewinds', 'Midnight Radio. Press one']) {
     assert.equal((await cut(text)).ok, false);
     assert.equal(game.heard, '');
   }
@@ -72,3 +72,36 @@ test('speech after playback has stopped needs a new cut, replay is explained', a
   assert.match(last(), /press one/i);
   assert.equal(game.survivor, '');
 });
+
+for (const both of [false, true]) {
+  test('an early cut explains losing ' + (both ? 'two changes' : 'one change') + ' and allows recovery by keypad', async () => {
+    const { last, game, cut, say, key } = await studio();
+    if (both) {
+      await cut(game.bulletin());
+      await say('Turn the lighthouse on');
+      assert.equal(game.world.light, 'on');
+    }
+    await cut(game.bulletin());
+    await say('Close the north channel');
+    assert.equal(game.world.channel, 'closed');
+    await cut('At midnight, the last ferry leaves.');
+    await say('The ferry waits');
+    assert.ok(last().startsWith('The last ferry waits. Your cut was short.'));
+    assert.ok(last().includes('The north channel is clear again.'));
+    assert.equal(last().includes('The lighthouse is off again.'), both);
+    assert.match(last(), /Press one to replay the bulletin\.$/);
+    assert.deepEqual(game.world, { ferry: 'waits', light: 'off', channel: 'clear' });
+    assert.equal(game.lastKind, 'dialogue');
+    assert.equal((await cut(last())).ok, false);
+    assert.equal((await cut(game.bulletin())).ok, false);
+    assert.equal(game.survivor, 'At midnight, the last ferry waits.');
+    await key('1');
+    assert.ok(last().startsWith(game.bulletin()));
+    await cut(game.bulletin());
+    await say('Turn the lighthouse on');
+    await cut(last());
+    await say('Close the north channel');
+    assert.equal(game.solved, true);
+    assert.equal(game.survivor, game.bulletin());
+  });
+}

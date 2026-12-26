@@ -18,6 +18,8 @@ The hint list is `Mara,Midnight Radio,last ferry,lighthouse,north channel`. None
 
 ## Smaller-model replay
 
+The archived station sign-off promised a countdown. The phone now gives the two keypad choices instead. Replay translates only that exact suffix in the expected text. The archived files, model request hashes, model replies, cuts and game state checks are unchanged.
+
 The default offline fixtures are [plain](spoken-small-plain.json) and [vocabulary](spoken-small-vocabulary.json), from real local inference with the `repair-relay-small:latest` alias, parent `qwen2.5:1.5b`. Both reuse the saved recognition transcripts above; there was no new ASR run or new audio. The alias and full installed-model digest are in each record. This is a comparison on one synthetic clip, not evidence about human callers or live telephone service.
 
 The first smaller-model plain run exposed a different failure: the model proposed `channel=closed` for “Just make the last very weight.” That unrelated edit reached the game. The following cut at the lighthouse discarded the channel correction, and the final ferry still left. Each fixture retains that real run and its observed states in `previousRun`.
