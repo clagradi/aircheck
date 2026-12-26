@@ -125,6 +125,11 @@ test('flipping the live local socket preserves side A and shares a single model 
   const other=await key('1');
   assert.match(other.token,/lighthouse is on.*lighthouse is off/);
   cut('At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed.');
+  // The shared allowance has exactly one model turn left. Two direct
+  // previews use the engine and must leave that turn for a real correction.
+  const ask=voicePrompt=>reply(ws,{type:'prompt',voicePrompt,last:true});
+  assert.match((await ask('What if I let you finish, then make the ferry wait?')).token,/yesterday turns the light off/);
+  assert.match((await ask('What if the ferry waits?')).token,/midnight would finally pass/);
   assert.match((await say()).token,/Midnight passes\./);
   assert.match((await key('3')).token,/ferry waits.*lighthouse is off/);
   const end=await say();

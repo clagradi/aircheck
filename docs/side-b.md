@@ -2,6 +2,8 @@
 
 [Play the second recording](https://clagradi.github.io/aircheck/#side-b). Yesterday’s bulletin is still on the tape. Mara has one word to spare. Listen for the moment the light changes.
 
+[Try a change on the spare reel](spare.md) before you decide. Mara can answer “And at the end?” on the same cut.
+
 Press **Play side B**, then **Cut here** or Space. Enter one corrected line. Choose **Cut without a timer** to work through the words with a slider and arrow keys. This browser rehearsal uses recorded speech and scripted replies. It never needs a microphone.
 
 ![The harbour before the first cut](side-b.png)

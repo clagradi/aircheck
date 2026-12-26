@@ -1,9 +1,11 @@
 import { SIDE_B_WORDS, evaluateSideB, sideBQuestion } from './shared/side-b.js';
 import { scriptedIntent } from './shared/game.js';
+import { spareLine, SpareReel } from './shared/spare.js';
 import { cueTape, loadTape, sideBPlan, tapePlan } from './tape.js';
 
 const $ = id => document.getElementById('b-' + id);
 const deck = document.getElementById('flip');
+const reel = new SpareReel();
 const plan = sideBPlan();
 const count = SIDE_B_WORDS.length;
 const pad = n => String(n).padStart(2, '0');
@@ -36,6 +38,7 @@ const live = () => mode() === 'playing';
 const seconds = () => audio ? audio.elapsed() : (performance.now() - start) / 1000;
 
 function show(line, heading) {
+  $('other').hidden = true;
   const title = document.createElement('strong');
   if (heading) title.textContent = heading;
   $('response').replaceChildren(...(heading ? [title] : []),line);
@@ -88,6 +91,7 @@ function draw(n, take) {
 }
 
 function state(next) {
+  reel.clear();
   deck.dataset.mode=next;
   $('play-label').textContent=titles[next];
   $('play-copy').textContent=live() ? 'Restart' : manual() ? 'Play timed' : next==='loading' ? 'Cueing…' : 'Play side B';
@@ -176,7 +180,7 @@ function cutHere(n) {
   stop();
   state('cut');
   draw(n);
-  show('You caught '+n+' of '+count+' words. Use one correction.');
+  show('You caught '+n+' of '+count+' words. Ask “What if…” to try a change on a copy.');
   $('line').focus();
 }
 
@@ -212,13 +216,15 @@ async function listen() {
 }
 
 function hint() {
+  reel.clear();
   show('Interrupt during the countdown, before the old broadcast finishes. Then try “The ferry waits.”','Mara’s hint');
 }
 
 function answer(event) {
   event.preventDefault();
   if (mode()!=='cut') return;
-  const intent=scriptedIntent($('line').value.trim());
+  const input=$('line').value.trim();
+  const intent=spareLine(input,{side:'B',phase:'cut',boundary:kept},reel) ?? scriptedIntent(input);
   if (intent.action==='replay'||intent.action==='reset'||intent.cancel) {
     ready();
     if (intent.action==='replay') void play();
@@ -226,10 +232,18 @@ function answer(event) {
     return;
   }
   if (intent.action!=='edit') {
-    if (intent.action==='hint') hint();
+    if (intent.action==='preview') {
+      show(intent.reply,'Spare reel');
+      if (intent.scope) {
+        $('other').textContent=intent.scope==='current' ? 'And at the end?' : 'And on this cut?';
+        $('other').hidden=false;
+      }
+    }
+    else if (intent.action==='hint') hint();
     else show(sideBQuestion($('line').value) || 'Your cut is safe. Give Mara one detail and its new word.');
     $('line').focus();
     $('line').select();
+    $($('other').hidden ? 'response' : 'other').scrollIntoView({block:'nearest'});
     return;
   }
   result=evaluateSideB(kept,intent.field,intent.value);
@@ -280,6 +294,11 @@ export function attachFlip(stopMain) {
   $('position').addEventListener('input',()=>draw(Number($('position').value)));
   $('slow').addEventListener('click',()=>{ if (manual()) ready(); else manualCut(); });
   $('fix').addEventListener('submit',answer);
+  $('other').addEventListener('click',()=>{
+    $('line').value=$('other').textContent;
+    $('fix').requestSubmit();
+  });
+  $('line').addEventListener('input',()=>{ $('other').hidden=true; });
   deck.addEventListener('keydown',event=>{
     if (!live()||event.code!=='Space'||event.target===$('close')||event.target===$('slow')) return;
     event.preventDefault();

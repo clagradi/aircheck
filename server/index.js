@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { twilioSignatureValid, relayResponse } from './phone.js';
 import { WebSocketServer } from 'ws';
-import { AircheckGame, scriptedIntent } from '../shared/game.js';
+import { createRehearsal, RehearsalInputError } from '../shared/rehearsal.js';
 import { modelConfigured } from './ai.js';
 import { RelaySession } from './relay.js';
 
@@ -63,34 +63,25 @@ export function createAircheckServer(config = configFromEnv()) {
     for (const [id, value] of demos) if (now() - value.touched > 60 * 60_000) demos.delete(id);
     if (demos.size >= 1000) return res.status(503).json({ error: 'The rehearsal is full. Try again later.' });
     const id = randomUUID();
-    const game = new AircheckGame();
-    demos.set(id, { game, touched: now() });
-    res.status(201).json({ id, state: game.snapshot(), mode: 'scripted-local-rehearsal' });
+    const rehearsal = createRehearsal({ now });
+    const { state } = rehearsal.dispatch('create');
+    demos.set(id, { rehearsal, touched: now() });
+    res.status(201).json({ id, state, mode: 'scripted-local-rehearsal' });
   });
   app.post('/api/rehearsal/:id/:action', (req, res) => {
     const session = demos.get(req.params.id);
     if (!session) return res.status(404).json({ error: 'This rehearsal has ended. Start a new archive.' });
     session.touched = now();
-    let { game } = session;
-    let result = { ok: true };
-    let speech = '';
-    if (req.params.action === 'play') speech = game.broadcast();
-    else if (req.params.action === 'cut') result = game.interrupt(req.body.prefix, req.body.durationMs, 'synthetic browser rehearsal');
-    else if (req.params.action === 'reset') { game = new AircheckGame(); session.game = game; }
-    else if (req.params.action === 'say') {
-      const input = String(req.body.text ?? '').trim();
-      if (!input || input.length > 1000) return res.status(400).json({ error: 'Use a short correction or ask for a hint.' });
-      const intent = scriptedIntent(input);
-      if (intent.cancel) game.cancelCut();
-      if (intent.action === 'reset') { game = new AircheckGame(); session.game = game; result.reset = true; }
-      else if (intent.action === 'hint') speech = game.hint();
-      else if (intent.action === 'replay') speech = game.broadcast();
-      else if (intent.action === 'edit') {
-        result = game.edit(intent.field, intent.value);
-        if (result.ok) speech = game.broadcast();
-      } else speech = intent.reply;
-    } else return res.status(404).json({ error: 'Unknown rehearsal action.' });
-    res.json({ ...result, speech, state: game.snapshot(), mode: 'scripted-local-rehearsal' });
+    const action = req.params.action;
+    if (!['play','cut','reset','say'].includes(action)) return res.status(404).json({ error: 'Unknown rehearsal action.' });
+    try {
+      // The offline page and the API must spend exactly the same cuts.
+      const result = session.rehearsal.dispatch(action, req.body ?? {});
+      res.json({ ...result, mode: 'scripted-local-rehearsal' });
+    } catch (error) {
+      if (!(error instanceof RehearsalInputError)) throw error;
+      res.status(400).json({ error: error.message });
+    }
   });
 
   const authenticate = (req, res, next) => {

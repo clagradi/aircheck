@@ -8,6 +8,8 @@ Mara reads a corrupted midnight bulletin. The caller interrupts a wrong detail, 
 
 **Side B · Yesterday cuts in.** Mara has time to fix one word. Stop her too soon and the channel report goes missing. Let her finish and a different recording gets the last word. Watch the light on the water. Cut with Space, tap **Cut here** or choose **Cut without a timer** for the complete transcript. You can flip back without losing side A.
 
+[**Ask Mara a question**](docs/spare.md) after you cut. “What if the ferry waits?” tests a copy. Ask “And at the end?” to hear how one more word could change the outcome. Your real cut stays where you left it. “The ferry waits” commits your choice.
+
 [![Night over North Harbour with the tape waiting for a cut](docs/side-b.png)](https://clagradi.github.io/aircheck/#side-b)
 
 **Side A** has three changes. The last ferry must wait, the lighthouse must be on, and the north channel must be closed. Keep all three inside one surviving fragment to restore the bulletin.
@@ -151,6 +153,8 @@ node scripts/replay-intents.mjs
 node scripts/replay-revisions.mjs
 node scripts/replay-callers.mjs
 node scripts/replay-side-b.mjs
+node scripts/replay-spare.mjs
+node scripts/replay-retakes.mjs
 node scripts/spoken-run.mjs
 node scripts/spoken-run.mjs --vocabulary
 npm run test:browser

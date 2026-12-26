@@ -172,6 +172,8 @@
   .input-row button { padding:0 15px; border:1px solid #364f66; background:#364f66; color:#f2f6f9; font-size:11px; }
   .response { color:#40596e; margin-top:10px; font-size:11px; min-height:33px; line-height:1.65; }
   .response.error { color:#78334e; }
+  #try-other { font-size:13px; font-weight:600; min-height:38px; scroll-margin-bottom:12px; }
+  #b-other { scroll-margin-bottom:12px; }
   .scrap { background:var(--paper); position:relative; margin:21px 0 13px; padding:28px 17px 23px; min-height:157px; transform:rotate(1.5deg); box-shadow:2px 3px 0 #bac8d166; clip-path:polygon(0 0,100% 0,100% 96%,95% 100%,90% 96%,85% 100%,80% 96%,75% 100%,70% 96%,65% 100%,60% 96%,55% 100%,50% 96%,45% 100%,40% 96%,35% 100%,30% 96%,25% 100%,20% 96%,15% 100%,10% 96%,5% 100%,0 96%); }
   .scrap:before { content:''; position:absolute; top:30px; bottom:17px; left:11px; width:1px; background:#c4cbd0; }
   .scrap-hole { position:absolute; width:27px; height:6px; border-radius:3px; background:#dce4e9; left:calc(50% - 13px); top:12px; }

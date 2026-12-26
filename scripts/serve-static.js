@@ -12,7 +12,7 @@ createServer(async (req, res) => {
     return;
   }
   const relative = raw.slice('/aircheck/'.length) || 'index.html';
-  if (!['index.html', 'app.js', 'flip.js', 'flip.css', 'tape.js', 'mara.mp3', 'style.css', 'icon.svg', 'shared/game.js', 'shared/rehearsal.js', 'shared/side-b.js', 'LICENSE'].includes(relative)) {
+  if (!['index.html', 'app.js', 'flip.js', 'flip.css', 'tape.js', 'mara.mp3', 'style.css', 'icon.svg', 'shared/game.js', 'shared/rehearsal.js', 'shared/side-b.js', 'shared/spare.js', 'LICENSE'].includes(relative)) {
     res.writeHead(404).end();
     return;
   }

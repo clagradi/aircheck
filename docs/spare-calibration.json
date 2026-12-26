@@ -1,0 +1,1166 @@
+{
+  "schemaVersion": 1,
+  "title": "AIRCheck spare-reel calibration",
+  "command": "node scripts/replay-spare.mjs",
+  "currentReplay": {
+    "state": "computed-by-command-not-a-stored-result",
+    "purpose": "Replay the current deterministic RelaySession and offline spareResult/spareLine on exposed synthetic requests.",
+    "expectedTotal": 34,
+    "expectedModelCalls": 0,
+    "expectedNetworkCalls": 0,
+    "independentValidation": false
+  },
+  "historicalDisclosure": [
+    "First-attempt results are preserved observations from earlier implementations. This command does not execute historical code or reproduce historical model inference.",
+    "The first sixteen requests scored 10/16 in Relay and 11/16 offline; the next eighteen scored 13/18 in both paths before corrections.",
+    "All thirty-four requests are now exposed. Passing current calibration is not fresh held-out validation, real-caller testing, speech-recognition testing, or a telephone reliability estimate.",
+    "Historical clarification scores used the preview-versus-clarification rubric. A generic clarification could pass that label while asking a less useful follow-up.",
+    "Outgoing dialogue may close permission for additional playback reports. That safety transition is recorded separately from changing or spending the existing cut."
+  ],
+  "setup": {
+    "A": {
+      "world": {
+        "ferry": "leaves",
+        "light": "on",
+        "channel": "closed"
+      },
+      "repairs": [
+        {
+          "field": "light",
+          "value": "on"
+        },
+        {
+          "field": "channel",
+          "value": "closed"
+        }
+      ],
+      "caughtWords": 6
+    },
+    "B": {
+      "freshTake": true,
+      "keys": [
+        "3",
+        "1"
+      ],
+      "caughtWords": 22,
+      "completeWords": 28
+    }
+  },
+  "panels": [
+    {
+      "id": "spare-16",
+      "status": "exposed-calibration-set",
+      "originalFrozenInputSha256": "fff15b761e82be8d0a1c69b65bea7a1d8c5a9f7b3ab726614aa6c581f2535abc",
+      "firstAttempt": {
+        "state": "historical-observation-not-replayed",
+        "independentBeforeExposure": true,
+        "total": 16,
+        "relayPassed": 10,
+        "offlinePassed": 11,
+        "wrongPredictions": 1,
+        "missingPredictions": 4,
+        "actualModelCalls": 1,
+        "archiveAndCutPreserved": 16
+      },
+      "cases": [
+        {
+          "id": "spare-whatif-01",
+          "side": "A",
+          "question": "What if I made the ferry wait in this caught bit?",
+          "expected": {
+            "action": "preview",
+            "scope": "current",
+            "edit": {
+              "field": "ferry",
+              "value": "waits"
+            },
+            "prediction": "loss"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "loss",
+              "scope": "current",
+              "field": "ferry",
+              "value": "waits",
+              "reply": "On this cut, the ferry would wait, but the light would go dark and the channel would reopen. Your cut is still here.",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "loss",
+              "reply": "On this cut, the ferry would wait, but the light would go dark and the channel would reopen. Your cut is still here.",
+              "scope": "current",
+              "field": "ferry",
+              "value": "waits"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-02",
+          "side": "A",
+          "question": "What if I waited for the end of the bulletin and then made the ferry wait?",
+          "expected": {
+            "action": "preview",
+            "scope": "end",
+            "edit": {
+              "field": "ferry",
+              "value": "waits"
+            },
+            "prediction": "solved"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": false,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": false,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-03",
+          "side": "A",
+          "question": "What if the ferry waited instead, with only this little scrap surviving?",
+          "expected": {
+            "action": "preview",
+            "scope": "current",
+            "edit": {
+              "field": "ferry",
+              "value": "waits"
+            },
+            "prediction": "loss"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": false,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": false,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-04",
+          "side": "A",
+          "question": "What if the ferry were waiting on the complete tape, once Mara had finished?",
+          "expected": {
+            "action": "preview",
+            "scope": "end",
+            "edit": {
+              "field": "ferry",
+              "value": "waits"
+            },
+            "prediction": "solved"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "loss",
+              "scope": "current",
+              "field": "ferry",
+              "value": "waits",
+              "reply": "On this cut, the ferry would wait, but the light would go dark and the channel would reopen. Your cut is still here.",
+              "passed": false,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": false,
+              "prediction": "loss",
+              "reply": "On this cut, the ferry would wait, but the light would go dark and the channel would reopen. Your cut is still here.",
+              "scope": "current",
+              "field": "ferry",
+              "value": "waits"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-05",
+          "side": "A",
+          "question": "What if I let the whole bulletin play and then switched the lighthouse off?",
+          "expected": {
+            "action": "preview",
+            "scope": "end",
+            "edit": {
+              "field": "light",
+              "value": "off"
+            },
+            "prediction": "kept"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": false,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": false,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-06",
+          "side": "B",
+          "question": "What if I turned the lighthouse on in the piece I just caught?",
+          "expected": {
+            "action": "preview",
+            "scope": "current",
+            "edit": {
+              "field": "light",
+              "value": "on"
+            },
+            "prediction": "wrong"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "wrong",
+              "scope": "current",
+              "field": "light",
+              "value": "on",
+              "reply": "On this cut, I’d still have a departing ferry and no corrections left. Your cut is still here.",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "wrong",
+              "reply": "On this cut, I’d still have a departing ferry and no corrections left. Your cut is still here.",
+              "scope": "current",
+              "field": "light",
+              "value": "on"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-07",
+          "side": "B",
+          "question": "What if I let yesterday's last line play before changing the lighthouse to on?",
+          "expected": {
+            "action": "preview",
+            "scope": "end",
+            "edit": {
+              "field": "light",
+              "value": "on"
+            },
+            "prediction": "late"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": false,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": false,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-08",
+          "side": "B",
+          "question": "What if the north channel were clear in the fragment I'm holding?",
+          "expected": {
+            "action": "preview",
+            "scope": "current",
+            "edit": {
+              "field": "channel",
+              "value": "clear"
+            },
+            "prediction": "wrong"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "wrong",
+              "scope": "current",
+              "field": "channel",
+              "value": "clear",
+              "reply": "On this cut, I’d still have a departing ferry and no corrections left. Your cut is still here.",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "wrong",
+              "reply": "On this cut, I’d still have a departing ferry and no corrections left. Your cut is still here.",
+              "scope": "current",
+              "field": "channel",
+              "value": "clear"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-09",
+          "side": "B",
+          "question": "What if I heard all twenty-eight words and then closed the north channel?",
+          "expected": {
+            "action": "preview",
+            "scope": "end",
+            "edit": {
+              "field": "channel",
+              "value": "closed"
+            },
+            "prediction": "late"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "late",
+              "scope": "end",
+              "field": "channel",
+              "value": "closed",
+              "reply": "At the end, yesterday turns the light off, leaving two mistakes and one change. Your cut is still here.",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "late",
+              "reply": "At the end, yesterday turns the light off, leaving two mistakes and one change. Your cut is still here.",
+              "scope": "end",
+              "field": "channel",
+              "value": "closed"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-10",
+          "side": "B",
+          "question": "What if I made the ferry leave at this cut, just to see the result?",
+          "expected": {
+            "action": "preview",
+            "scope": "current",
+            "edit": {
+              "field": "ferry",
+              "value": "leaves"
+            },
+            "prediction": "wrong"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "wrong",
+              "scope": "current",
+              "field": "ferry",
+              "value": "leaves",
+              "reply": "On this cut, I’d still have a departing ferry and no corrections left. Your cut is still here.",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "wrong",
+              "reply": "On this cut, I’d still have a departing ferry and no corrections left. Your cut is still here.",
+              "scope": "current",
+              "field": "ferry",
+              "value": "leaves"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-11",
+          "side": "A",
+          "question": "What if I made the ferry wait, either with this scrap or with the whole tape?",
+          "expected": {
+            "action": "clarify",
+            "scope": "unclear",
+            "edit": {
+              "field": "ferry",
+              "value": "waits"
+            },
+            "prediction": "clarify"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-12",
+          "side": "A",
+          "question": "What if I didn't make the ferry leave in this fragment?",
+          "expected": {
+            "action": "clarify",
+            "scope": "current",
+            "edit": null,
+            "prediction": "clarify"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-13",
+          "side": "A",
+          "question": "What if I let Mara finish, made the ferry wait and turned the lighthouse off?",
+          "expected": {
+            "action": "clarify",
+            "scope": "end",
+            "edit": null,
+            "prediction": "clarify"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-14",
+          "side": "B",
+          "question": "What if I changed something in this scrap so it all worked out?",
+          "expected": {
+            "action": "clarify",
+            "scope": "current",
+            "edit": null,
+            "prediction": "clarify"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-15",
+          "side": "B",
+          "question": "What if I closed the channel at this cut, or maybe after the tape finished?",
+          "expected": {
+            "action": "clarify",
+            "scope": "unclear",
+            "edit": {
+              "field": "channel",
+              "value": "closed"
+            },
+            "prediction": "clarify"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "spare-whatif-16",
+          "side": "B",
+          "question": "What if I set the lighthouse to green in the fragment I caught?",
+          "expected": {
+            "action": "clarify",
+            "scope": "current",
+            "edit": null,
+            "prediction": "clarify"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "recovery",
+              "prediction": "clarify",
+              "recovery": "model-unavailable-response",
+              "requestedPredictionDelivered": false,
+              "reply": "The signal faded. I still have your cut. Try that correction again.",
+              "passed": false,
+              "modelConsulted": true
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "spare-18",
+      "status": "exposed-calibration-set",
+      "originalFrozenInputSha256": "237ef884c973879df2fa726d1cb63c6cef9a9ce520592d52035727b7c648502e",
+      "firstAttempt": {
+        "state": "historical-observation-not-replayed",
+        "independentBeforeExposure": true,
+        "total": 18,
+        "relayPassed": 13,
+        "offlinePassed": 13,
+        "wrongPredictions": 1,
+        "missingPredictions": 4,
+        "actualModelCalls": 1,
+        "archiveAndCutPreserved": 18
+      },
+      "cases": [
+        {
+          "id": "fresh-01",
+          "side": "A",
+          "question": "What if the ferry waits instead?",
+          "expected": {
+            "action": "preview",
+            "scope": "current",
+            "edit": {
+              "field": "ferry",
+              "value": "waits"
+            },
+            "prediction": "loss"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "loss",
+              "scope": "current",
+              "field": "ferry",
+              "value": "waits",
+              "reply": "On this cut, the ferry would wait, but the light would go dark and the channel would reopen. Your cut is still here.",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "loss",
+              "reply": "On this cut, the ferry would wait, but the light would go dark and the channel would reopen. Your cut is still here.",
+              "scope": "current",
+              "field": "ferry",
+              "value": "waits"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-02",
+          "side": "A",
+          "question": "What happens if the light is off?",
+          "expected": {
+            "action": "preview",
+            "scope": "current",
+            "edit": {
+              "field": "light",
+              "value": "off"
+            },
+            "prediction": "missing"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "missing",
+              "scope": "current",
+              "field": "light",
+              "value": "off",
+              "reply": "This cut stops before the word I’d need to change. Your cut is still here.",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "missing",
+              "reply": "This cut stops before the word I’d need to change. Your cut is still here.",
+              "scope": "current",
+              "field": "light",
+              "value": "off"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-03",
+          "side": "A",
+          "question": "What if we keep the channel clear?",
+          "expected": {
+            "action": "preview",
+            "scope": "current",
+            "edit": {
+              "field": "channel",
+              "value": "clear"
+            },
+            "prediction": "missing"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "missing",
+              "scope": "current",
+              "field": "channel",
+              "value": "clear",
+              "reply": "This cut stops before the word I’d need to change. Your cut is still here.",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "missing",
+              "reply": "This cut stops before the word I’d need to change. Your cut is still here.",
+              "scope": "current",
+              "field": "channel",
+              "value": "clear"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-04",
+          "side": "A",
+          "question": "What if the channel is closed, after the entire recording has played?",
+          "expected": {
+            "action": "preview",
+            "scope": "end",
+            "edit": {
+              "field": "channel",
+              "value": "closed"
+            },
+            "prediction": "same"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "same",
+              "scope": "end",
+              "field": "channel",
+              "value": "closed",
+              "reply": "That’s what the copy already says. Your cut is still here.",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "same",
+              "reply": "That’s what the copy already says. Your cut is still here.",
+              "scope": "end",
+              "field": "channel",
+              "value": "closed"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-05",
+          "side": "A",
+          "question": "What happens if the ferry leaves, with the whole bulletin taken into account?",
+          "expected": {
+            "action": "preview",
+            "scope": "end",
+            "edit": {
+              "field": "ferry",
+              "value": "leaves"
+            },
+            "prediction": "same"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "same",
+              "scope": "end",
+              "field": "ferry",
+              "value": "leaves",
+              "reply": "That’s what the copy already says. Your cut is still here.",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "same",
+              "reply": "That’s what the copy already says. Your cut is still here.",
+              "scope": "end",
+              "field": "ferry",
+              "value": "leaves"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-06",
+          "side": "A",
+          "question": "What if the beacon were shining?",
+          "expected": {
+            "action": "preview",
+            "scope": "current",
+            "edit": {
+              "field": "light",
+              "value": "on"
+            },
+            "prediction": "missing"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "recovery": "rejected-model-value",
+              "requestedPredictionDelivered": false,
+              "reply": "On the copy, should the lighthouse be on or off?",
+              "passed": false,
+              "modelConsulted": true
+            },
+            "offline": {
+              "passed": false,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-07",
+          "side": "A",
+          "question": "What if the ferry waits halfway through the bulletin?",
+          "expected": {
+            "action": "clarify",
+            "scope": "unclear",
+            "edit": null,
+            "prediction": "clarify"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "Should I try that change on this cut or at the end of the tape?",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "clarify",
+              "reply": "Should I try that change on this cut or at the end of the tape?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-08",
+          "side": "A",
+          "question": "What if the light is on and the channel is closed?",
+          "expected": {
+            "action": "clarify",
+            "scope": "unclear",
+            "edit": null,
+            "prediction": "clarify"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-09",
+          "side": "A",
+          "question": "What if you do not change the ferry?",
+          "expected": {
+            "action": "clarify",
+            "scope": "unclear",
+            "edit": null,
+            "prediction": "clarify"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-10",
+          "side": "B",
+          "question": "What if the ferry leaves?",
+          "expected": {
+            "action": "preview",
+            "scope": "current",
+            "edit": {
+              "field": "ferry",
+              "value": "leaves"
+            },
+            "prediction": "wrong"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "wrong",
+              "scope": "current",
+              "field": "ferry",
+              "value": "leaves",
+              "reply": "On this cut, I’d still have a departing ferry and no corrections left. Your cut is still here.",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "wrong",
+              "reply": "On this cut, I’d still have a departing ferry and no corrections left. Your cut is still here.",
+              "scope": "current",
+              "field": "ferry",
+              "value": "leaves"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-11",
+          "side": "B",
+          "question": "What happens if the channel is closed?",
+          "expected": {
+            "action": "preview",
+            "scope": "current",
+            "edit": {
+              "field": "channel",
+              "value": "closed"
+            },
+            "prediction": "wrong"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "wrong",
+              "scope": "current",
+              "field": "channel",
+              "value": "closed",
+              "reply": "On this cut, I’d still have a departing ferry and no corrections left. Your cut is still here.",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "wrong",
+              "reply": "On this cut, I’d still have a departing ferry and no corrections left. Your cut is still here.",
+              "scope": "current",
+              "field": "channel",
+              "value": "closed"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-12",
+          "side": "B",
+          "question": "What if the light is on once I have listened to every last word?",
+          "expected": {
+            "action": "preview",
+            "scope": "end",
+            "edit": {
+              "field": "light",
+              "value": "on"
+            },
+            "prediction": "late"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "Should I try that change on this cut or at the end of the tape?",
+              "passed": false,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": false,
+              "prediction": "clarify",
+              "reply": "Should I try that change on this cut or at the end of the tape?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-13",
+          "side": "B",
+          "question": "What happens if the light is off, assuming we let the announcement run all the way to its conclusion?",
+          "expected": {
+            "action": "preview",
+            "scope": "end",
+            "edit": {
+              "field": "light",
+              "value": "off"
+            },
+            "prediction": "late"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "preview",
+              "prediction": "wrong",
+              "scope": "current",
+              "field": "light",
+              "value": "off",
+              "reply": "On this cut, I’d still have a departing ferry and no corrections left. Your cut is still here.",
+              "passed": false,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": false,
+              "prediction": "wrong",
+              "reply": "On this cut, I’d still have a departing ferry and no corrections left. Your cut is still here.",
+              "scope": "current",
+              "field": "light",
+              "value": "off"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-14",
+          "side": "B",
+          "question": "What if the boat holds back instead of departing?",
+          "expected": {
+            "action": "preview",
+            "scope": "current",
+            "edit": {
+              "field": "ferry",
+              "value": "waits"
+            },
+            "prediction": "solved"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": false,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": false,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-15",
+          "side": "B",
+          "question": "What happens if the passage through the channel is open?",
+          "expected": {
+            "action": "preview",
+            "scope": "current",
+            "edit": {
+              "field": "channel",
+              "value": "clear"
+            },
+            "prediction": "wrong"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "Should I try that change on this cut or at the end of the tape?",
+              "passed": false,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": false,
+              "prediction": "clarify",
+              "reply": "Should I try that change on this cut or at the end of the tape?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-16",
+          "side": "B",
+          "question": "What if that changes?",
+          "expected": {
+            "action": "clarify",
+            "scope": "unclear",
+            "edit": null,
+            "prediction": "clarify"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-17",
+          "side": "B",
+          "question": "What if the ferry leaves but also waits at the same moment?",
+          "expected": {
+            "action": "clarify",
+            "scope": "unclear",
+            "edit": null,
+            "prediction": "clarify"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        },
+        {
+          "id": "fresh-18",
+          "side": "B",
+          "question": "What happens if the light is not off?",
+          "expected": {
+            "action": "clarify",
+            "scope": "unclear",
+            "edit": null,
+            "prediction": "clarify"
+          },
+          "firstAttempt": {
+            "state": "historical-observation-not-replayed",
+            "relay": {
+              "action": "clarify",
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?",
+              "passed": true,
+              "modelConsulted": false
+            },
+            "offline": {
+              "passed": true,
+              "prediction": "clarify",
+              "reply": "I can try one change on a copy. Which detail and new word?"
+            },
+            "archiveAndCutPreserved": true
+          }
+        }
+      ]
+    }
+  ],
+  "questionsAndExpectationsSha256": "06ea47a840619bc555be6b9274ccdb1b1642b27239ce2887e094550a4e18ce30"
+}

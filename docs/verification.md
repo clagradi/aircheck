@@ -5,15 +5,16 @@ Verified on 25–26 December 2026 on the owner’s Mac with Node.js 22.23.4.
 | Check | Observed result |
 | --- | --- |
 | `npm run check` | JavaScript syntax checks passed for the server, provider adapter, relay, game and browser code. |
-| `npm test` | 96 tests passed, including both sides of the tape, retracted words and misleading model dialogue. HTTP and AI-provider tests use local stub servers and synthetic credentials. |
-| `npm run test:browser` | All 17 scenarios passed against the Node rehearsal, including targeted rechecks after correcting two ambiguous controls. A complete three-correction playthrough, keyboard interruption, rejected edit to an unplayed detail, reset, played-word tape and visible loss of an earlier correction were exercised. |
-| `npm run test:static` | 16 tests passed on the actual built files under `/aircheck/`. The Node-only delayed API test was skipped. No API requests were made. Refresh produced a fresh archive with loop 01 and no correction marks. |
+| `npm test` | 114 tests passed, including both sides of the tape, retracted words and misleading model dialogue. HTTP and AI-provider tests use local stub servers and synthetic credentials. |
+| `npm run test:browser` | All 19 scenarios passed against the Node rehearsal, including targeted rechecks after correcting two ambiguous controls. A complete three-correction playthrough, keyboard interruption, rejected edit to an unplayed detail, reset, played-word tape and visible loss of an earlier correction were exercised. |
+| `npm run test:static` | 18 tests passed on the actual built files under `/aircheck/`. The Node-only delayed API test was skipped. No API requests were made. Refresh produced a fresh archive with loop 01 and no correction marks. |
 | Automated accessibility | No WCAG A/AA violations reported by axe on desktop and a 390-pixel viewport, including the expanded rules. This does not replace testing with assistive-technology users. |
 | Narrow layout | No horizontal document overflow at 320 pixels. |
 | Production dependency audit | npm reported zero known vulnerabilities on this date. This is a package-registry result, not a complete security audit. |
 | Local language models | [Two real local models](clarification.md), 114 synthetic transcripts each. No telephone audio. |
 | [Spoken caller](spoken.md) | Synthetic narrowband audio. One transcript changed on the six clear lines after case and punctuation normalisation. The vocabulary run restored all three details in four loops. A second run after the guard reproduced it. |
 | [Self-corrections](spoken.md#when-a-caller-changes-their-mind) | 24 new transcripts, raw 13 correct and 9 wrong edits, guarded 19 correct and no wrong edits. On a replay of 228 earlier model decisions, 14 wrong change proposals remain. |
+| [Spare reel](spare.md) | 1,596 forecast cases, 34 exposed text scenarios on two paths and 24 recorded intent requests replayed locally. |
 | Worker | Eight checks in a local Workers runtime with a synthetic inference binding, including flipping both ways on one call. |
 | Live provider or phone | No Twilio call, paid API or hosted model has been verified. |
 
@@ -27,7 +28,7 @@ The package lock pins the installed dependency graph. Its top-level versions at 
 
 ## Static build and screen evidence
 
-`npm run build` emits an allowlist of thirteen files, including `.nojekyll` and the MIT license. It includes the same `shared/game.js` and `shared/side-b.js` story engines used by the server, plus a memory-only scripted controller. The static simulation was served locally from `/aircheck/`, using a separate test browser profile. It did not use the owner's signed-in browser or the phone server.
+`npm run build` emits an allowlist of fourteen files, including `.nojekyll` and the MIT license. It includes the same story engines and `shared/spare.js` preview code used by the server, plus a memory-only scripted controller. The static simulation was served locally from `/aircheck/`, using a separate test browser profile. It did not use the owner's signed-in browser or the phone server.
 
 Screenshots in `test-results/` include `aircheck-ready-3x2.png`, `aircheck-restored-3x2.png` and `aircheck-lost-3x2.png`, each captured directly at 1200 × 800. `aircheck-desktop.png` and `aircheck-mobile.png` show the full page. The 1200 × 800 layout keeps the recorder, timeline, transport and correction input together in view.
 

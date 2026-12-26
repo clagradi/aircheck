@@ -9,7 +9,7 @@ for (const name of ['app.js', 'flip.js', 'flip.css', 'tape.js', 'mara.mp3', 'sty
   await cp(path.join(root, 'public', name), path.join(out, name));
 }
 await mkdir(path.join(out, 'shared'), { recursive: true });
-for (const name of ['game.js', 'rehearsal.js', 'side-b.js']) {
+for (const name of ['game.js', 'rehearsal.js', 'side-b.js', 'spare.js']) {
   await cp(path.join(root, 'shared', name), path.join(out, 'shared', name));
 }
 const source = await readFile(path.join(root, 'public/index.html'), 'utf8');

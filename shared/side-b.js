@@ -1,4 +1,4 @@
-import { FACTS } from './game.js';
+import { FACTS, choiceQuestion } from './game.js';
 
 export const SIDE_B_LINES = Object.freeze([
   'At midnight, the last ferry leaves.',
@@ -37,11 +37,11 @@ export function sideBQuestion(input) {
   if (/^(?:please |just )?wait(?: please)?[.!?,…]*$/.test(request.trim()))
     return 'I’m holding your cut. For the ferry, say “the ferry waits” or “the ferry leaves”.';
   const choices = [
-    [/\b(?:ship|boat|vessel|ferry)\b/, 'Should the ferry leave or wait?'],
-    [/\b(?:lighthouse|beacon|light|lamp)\b/, 'Should the lighthouse be on or off?'],
-    [/\b(?:channel|passage)\b/, 'Should the north channel be clear or closed?'],
+    [/\b(?:ship|boat|vessel|ferry)\b/, 'ferry'],
+    [/\b(?:lighthouse|beacon|light|lamp)\b/, 'light'],
+    [/\b(?:channel|passage)\b/, 'channel'],
   ].filter(([matcher]) => matcher.test(request));
-  return choices.length === 1 ? 'I kept your cut. ' + choices[0][1] : '';
+  return choices.length === 1 ? 'I kept your cut. ' + choiceQuestion(choices[0][1]) : '';
 }
 
 // Each match must include the complete value word, even at a cut boundary.

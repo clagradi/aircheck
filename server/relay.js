@@ -1,8 +1,9 @@
-import { AircheckGame, FACTS, constrainIntent, intentConstraint } from '../shared/game.js';
+import { AircheckGame, FACTS, constrainIntent, intentConstraint, choiceQuestion } from '../shared/game.js';
 import { inferIntent } from './ai.js';
 import { oneChangePrompt } from './one-change.js';
 import { reviewRevision } from './revision.js';
 import { FlipSide } from './side-b.js';
+import { SpareReel, recordingA } from '../shared/spare.js';
 
 // A caller needs time to interrupt after hearing the final word, “clear”.
 // Only a prefix of this exact on-air sign-off may be trimmed from a cut.
@@ -43,6 +44,7 @@ export class RelaySession {
     this.generation = 0;
     this.abort = null;
     this.sideB = null;
+    this.reel = new SpareReel();
     this.ready = false;
     this.closed = false;
     this.turnCount = 0;
@@ -83,6 +85,7 @@ export class RelaySession {
     }
     if (data.type === 'dtmf') {
       this.cancel();
+      this.reel.clear();
       if (data.digit === '#') return this.end('caller-ended');
       if (data.digit === '3') {
         if (this.sideB) {
@@ -98,7 +101,8 @@ export class RelaySession {
         return;
       }
       if (data.digit === '1') return this.broadcast();
-      if (data.digit === '2') return this.text(this.game.speak(this.game.hint() + REPLAY));
+      if (data.digit === '2') return this.text(this.game.speak(this.game.hint() +
+        (this.game.phase === 'cut' ? ' Ask “what if” to test a change on a copy.' : '') + REPLAY));
       if (data.digit === '0') {
         this.game = new AircheckGame({ now: this.now });
         return this.broadcast();
@@ -129,6 +133,29 @@ export class RelaySession {
     this.abort = controller;
     const start = this.now();
     try {
+      const probe = this.reel.parse(input);
+      if (probe) {
+        const tape = this.sideB ?? this.game;
+        const position = this.sideB ? {side:'B',phase:tape.phase,boundary:tape.boundary} : recordingA(tape);
+        // Only a missing interpretation needs the provider. The reply never
+        // enters the command pipeline, even if a model proposes a reset.
+        const needsModel = probe.kind === 'question' && !probe.edit && position.phase === 'cut';
+        let proposal = null;
+        if (needsModel) {
+          try {
+            proposal = await this.intentFn(probe.phrase, {
+              phase:tape.phase, heard:tape.heard, survivor:tape.survivor, world:tape.world, spare:true,
+            }, this.config, controller.signal);
+          } catch {
+            // A bad guess or timeout is not a failed live correction.
+            // Ask for the two legal options without ever reading model prose.
+            proposal = {action:'unavailable'};
+          }
+        }
+        if (this.closed || generation !== this.generation) return;
+        const {reply} = this.reel.answer(probe,position,proposal);
+        return this.text(this.sideB ? this.sideB.dialogue(reply) : this.game.speak(reply));
+      }
       const safe = intentConstraint(input);
       const question = safe && safe.action !== 'edit' ? safe : oneChangePrompt(input);
       const proposed = question ?? await this.intentFn(input, this.sideB ?? this.game, this.config, controller.signal);
@@ -153,6 +180,10 @@ export class RelaySession {
       }
       if (intent.action === 'replay' || intent.action === 'reset') return this.broadcast();
       if (intent.action === 'hint') return this.text(this.game.speak(this.game.hint() + REPLAY));
+      if (this.game.phase === 'cut' && safe?.action === 'edit' && proposed.action === 'edit' &&
+          safe.field === proposed.field && safe.value !== proposed.value) {
+        return this.text(this.game.speak('Nothing changed. ' + choiceQuestion(safe.field)));
+      }
       const authored = question || intent !== proposed;
       this.text(this.game.speak(authored ? intent.reply : noEdit(this.game, input)));
     } catch (error) {

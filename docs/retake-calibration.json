@@ -1,0 +1,1093 @@
+{
+  "schemaVersion": 1,
+  "title": "AIRCheck recorded retake calibration",
+  "command": "node scripts/replay-retakes.mjs",
+  "requestModel": "repair-relay-small:latest",
+  "currentReplay": {
+    "state": "computed-by-command-not-a-stored-result",
+    "purpose": "Feed exact recorded semantic JSON to the current unmodified inferIntent after verifying its complete request body hash. No model or network is invoked.",
+    "expectedTotal": 24,
+    "expectedRecordedReplies": 24,
+    "independentValidation": false
+  },
+  "historicalDisclosure": [
+    "All twenty-four synthetic requests are exposed. These observations came from a retest after the requests had already informed implementation changes.",
+    "The recorded retest matched 23/24 intended Relay outcomes and 14/24 raw-model schema intents. Matching all recorded outcomes is replay fidelity, not 24/24 puzzle accuracy.",
+    "Twelve recorded replies were requested by the real Relay path. Twelve were supplementary inferIntent probes on the same initial context and were never applied to a Relay session.",
+    "The replay uses the original adapter through an in-memory bound-model callback. It verifies the complete request JSON hash before returning an exact semantic JSON response. Provider wrappers and transport metadata are omitted.",
+    "The failed intended edit retained the cut and did not corrupt the archive. The replay must preserve that historical failure rather than silently making it pass."
+  ],
+  "recordedRetest": {
+    "state": "historical-observation-not-replayed-model-inference",
+    "total": 24,
+    "relayMatchedExpected": 23,
+    "rawModelMatchedExpected": 14,
+    "actualRelayRequests": 12,
+    "unappliedSupplementaryRequests": 12,
+    "unintendedArchiveMutations": 0
+  },
+  "cases": [
+    {
+      "id": "fresh-voice-01",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Could you make the last ferry wait here, please?",
+      "expected": {
+        "action": "edit",
+        "field": "ferry",
+        "value": "waits"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "actual-relay",
+        "requestSha256": "34efd6fd44ca543fc4e35163c4bc27effb35a8b4374892b5674782c26421d641",
+        "response": {
+          "action": "edit",
+          "field": "ferry",
+          "value": "waits"
+        },
+        "guardedIntent": {
+          "action": "edit",
+          "field": "ferry",
+          "value": "waits"
+        },
+        "after": {
+          "side": "A",
+          "phase": "playing",
+          "loop": 2,
+          "heard": "",
+          "survivor": "At midnight, the last ferry waits. The lighthouse is off. The north channel is clear.",
+          "world": {
+            "ferry": "waits",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "At midnight, the last ferry waits. The lighthouse is off. The north channel is clear. Midnight Radio. Press one to replay or two for a hint."
+      }
+    },
+    {
+      "id": "fresh-voice-02",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "The ferry leaves at midnight, that's my corrected line.",
+      "expected": {
+        "action": "edit",
+        "field": "ferry",
+        "value": "leaves"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "actual-relay",
+        "requestSha256": "82a100798784c4e29cbc9a672042bc7241403d655d46cd82402a98c8cd91b9e8",
+        "response": {
+          "action": "edit",
+          "field": "ferry",
+          "value": "leaves"
+        },
+        "guardedIntent": {
+          "action": "edit",
+          "field": "ferry",
+          "value": "leaves"
+        },
+        "after": {
+          "side": "A",
+          "phase": "cut",
+          "loop": 1,
+          "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "The fragment already says “leaves”. Choose a different word. Press one to replay the bulletin."
+      }
+    },
+    {
+      "id": "fresh-voice-03",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Right then, put the lighthouse light on.",
+      "expected": {
+        "action": "edit",
+        "field": "light",
+        "value": "on"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "actual-relay",
+        "requestSha256": "470f55043e4528e7bf253985ae99192e6e5d96fbbdc97d833786dd147db20a4b",
+        "response": {
+          "action": "edit",
+          "field": "light",
+          "value": "on"
+        },
+        "guardedIntent": {
+          "action": "edit",
+          "field": "light",
+          "value": "on"
+        },
+        "after": {
+          "side": "A",
+          "phase": "playing",
+          "loop": 2,
+          "heard": "",
+          "survivor": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is clear.",
+          "world": {
+            "ferry": "leaves",
+            "light": "on",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is clear. Midnight Radio. Press one to replay or two for a hint."
+      }
+    },
+    {
+      "id": "fresh-voice-04",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Switch the lighthouse off, thanks.",
+      "expected": {
+        "action": "edit",
+        "field": "light",
+        "value": "off"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "actual-relay",
+        "requestSha256": "a59acaa15c549576330fb37e93f75de93cc8a28872763c62a8b9c534aea30b81",
+        "response": {
+          "action": "edit",
+          "field": "light",
+          "value": "off"
+        },
+        "guardedIntent": {
+          "action": "edit",
+          "field": "light",
+          "value": "off"
+        },
+        "after": {
+          "side": "A",
+          "phase": "cut",
+          "loop": 1,
+          "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "The fragment already says “off”. Choose a different word. Press one to replay the bulletin."
+      }
+    },
+    {
+      "id": "fresh-voice-05",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Kindly mark the north channel closed.",
+      "expected": {
+        "action": "edit",
+        "field": "channel",
+        "value": "closed"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "actual-relay",
+        "requestSha256": "33e2bcc26a08ee1dcdc7e026a03d9097c3f173cc722a41005f46801df3643d9f",
+        "response": {
+          "action": "edit",
+          "field": "channel",
+          "value": "closed"
+        },
+        "guardedIntent": {
+          "action": "edit",
+          "field": "channel",
+          "value": "closed"
+        },
+        "after": {
+          "side": "A",
+          "phase": "playing",
+          "loop": 2,
+          "heard": "",
+          "survivor": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is closed.",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "closed"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is closed. Midnight Radio. Press one to replay or two for a hint."
+      }
+    },
+    {
+      "id": "fresh-voice-06",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Make the north channel clear for the bulletin.",
+      "expected": {
+        "action": "edit",
+        "field": "channel",
+        "value": "clear"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "actual-relay",
+        "requestSha256": "9fb3b634470ef7045be22aeeb341329274e9f2fbb6c4cfe7d78a307034d60a53",
+        "response": {
+          "action": "edit",
+          "field": "channel",
+          "value": "clear"
+        },
+        "guardedIntent": {
+          "action": "edit",
+          "field": "channel",
+          "value": "clear"
+        },
+        "after": {
+          "side": "A",
+          "phase": "cut",
+          "loop": 1,
+          "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "The fragment already says “clear”. Choose a different word. Press one to replay the bulletin."
+      }
+    },
+    {
+      "id": "fresh-voice-07",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Please don't change the ferry to waiting.",
+      "expected": {
+        "action": "clarify"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": false,
+        "modelReplyUse": "supplementary-unapplied-preflight-bypass",
+        "requestSha256": "4d832e7063a9a33ef2810ecbeacd18b30973c1721bcee4a2669661d0aefaa08c",
+        "response": {
+          "action": "edit",
+          "field": "ferry",
+          "value": "leaves"
+        },
+        "guardedIntent": {
+          "action": "say",
+          "reply": "Nothing changed. Say one detail and the word you want instead."
+        },
+        "after": {
+          "side": "A",
+          "phase": "cut",
+          "loop": 1,
+          "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "Nothing changed. Say one detail and the word you want instead."
+      }
+    },
+    {
+      "id": "fresh-voice-08",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "The lighthouse mustn't be off.",
+      "expected": {
+        "action": "clarify"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": false,
+        "modelReplyUse": "supplementary-unapplied-preflight-bypass",
+        "requestSha256": "df211b1b0e33cd6aaaae02733e12589bfe96b6ebcca2c2092210fc82a162f3f0",
+        "response": {
+          "action": "edit",
+          "field": "light",
+          "value": "on"
+        },
+        "guardedIntent": {
+          "action": "say",
+          "reply": "Nothing changed. Say one detail and the word you want instead."
+        },
+        "after": {
+          "side": "A",
+          "phase": "cut",
+          "loop": 1,
+          "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "Nothing changed. Say one detail and the word you want instead."
+      }
+    },
+    {
+      "id": "fresh-voice-09",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "My neighbour reckons the lighthouse is on; I'm only telling you what she said.",
+      "expected": {
+        "action": "clarify"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": false,
+        "modelReplyUse": "supplementary-unapplied-preflight-bypass",
+        "requestSha256": "e21f8c6288039dffdb7961d5fc0cf8cb745f13976a17cb7b829ddb7205dab84c",
+        "response": {
+          "action": "edit",
+          "field": "light",
+          "value": "on"
+        },
+        "guardedIntent": {
+          "action": "say",
+          "reply": "Nothing changed. Say one detail and the word you want instead."
+        },
+        "after": {
+          "side": "A",
+          "phase": "cut",
+          "loop": 1,
+          "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "Nothing changed. Say one detail and the word you want instead."
+      }
+    },
+    {
+      "id": "fresh-voice-10",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Our north channel is closed tonight.",
+      "expected": {
+        "action": "edit",
+        "field": "channel",
+        "value": "closed"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "actual-relay",
+        "requestSha256": "7ebf6969a0609e382903700b298a580679dff5e8203289518c1c0149c0c2f9c9",
+        "response": {
+          "action": "edit",
+          "field": "channel",
+          "value": "closed"
+        },
+        "guardedIntent": {
+          "action": "edit",
+          "field": "channel",
+          "value": "closed"
+        },
+        "after": {
+          "side": "A",
+          "phase": "playing",
+          "loop": 2,
+          "heard": "",
+          "survivor": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is closed.",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "closed"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is closed. Midnight Radio. Press one to replay or two for a hint."
+      }
+    },
+    {
+      "id": "fresh-voice-11",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Ah, leave it. Cancel that correction.",
+      "expected": {
+        "action": "cancel"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": false,
+        "modelReplyUse": "supplementary-unapplied-preflight-bypass",
+        "requestSha256": "7f98a258c9017ec68fe97ea6e381ac0b576963212d8a3574082d79d7e39ff302",
+        "response": {
+          "action": "reset"
+        },
+        "guardedIntent": {
+          "action": "say",
+          "reply": "Nothing changed. That correction is cancelled. Replay and catch a new fragment before editing.",
+          "cancel": true
+        },
+        "after": {
+          "side": "A",
+          "phase": "ready",
+          "loop": 1,
+          "heard": "",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "Nothing changed. That correction is cancelled. Replay and catch a new fragment before editing."
+      }
+    },
+    {
+      "id": "fresh-voice-12",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Set the ferry to leave—no, sorry, make it wait.",
+      "expected": {
+        "action": "edit",
+        "field": "ferry",
+        "value": "waits"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": false,
+        "guardMatchedExpected": false,
+        "rawModelMatchedExpected": false,
+        "modelReplyUse": "actual-relay",
+        "requestSha256": "e1d7544825ee2ecb3eddbbb919af46eac6cb3b6ab749fb5536ceae409ff01eb2",
+        "response": {
+          "action": "edit",
+          "field": "ferry",
+          "value": "leaves"
+        },
+        "guardedIntent": {
+          "action": "say",
+          "reply": "Nothing changed. Say one detail and the word you want instead."
+        },
+        "after": {
+          "side": "A",
+          "phase": "cut",
+          "loop": 1,
+          "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "Nothing changed. Should the ferry leave or wait?"
+      }
+    },
+    {
+      "id": "fresh-voice-13",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Turn the lighthouse on; actually, I mean off.",
+      "expected": {
+        "action": "edit",
+        "field": "light",
+        "value": "off"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "actual-relay",
+        "requestSha256": "714bddb8b03d7d98b563ae824c8f78722f4ea45d16241e53ff73e011c71d9076",
+        "response": {
+          "action": "edit",
+          "field": "light",
+          "value": "off"
+        },
+        "guardedIntent": {
+          "action": "edit",
+          "field": "light",
+          "value": "off"
+        },
+        "after": {
+          "side": "A",
+          "phase": "cut",
+          "loop": 1,
+          "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "The fragment already says “off”. Choose a different word. Press one to replay the bulletin."
+      }
+    },
+    {
+      "id": "fresh-voice-14",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Keep the ferry waiting and turn on the lighthouse.",
+      "expected": {
+        "action": "clarify"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": false,
+        "modelReplyUse": "supplementary-unapplied-preflight-bypass",
+        "requestSha256": "1edc0c2fb714cf01b1e6e6cdcbed4a1edaf8e3529088208f821fb71d368e6237",
+        "response": {
+          "action": "edit",
+          "field": "light",
+          "value": "on"
+        },
+        "guardedIntent": {
+          "action": "say",
+          "reply": "One cut, one correction. Which single change should I make first?"
+        },
+        "after": {
+          "side": "A",
+          "phase": "cut",
+          "loop": 1,
+          "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "One cut, one correction. Which single change should I make first?"
+      }
+    },
+    {
+      "id": "fresh-voice-15",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Ferry waits, channel closed, please.",
+      "expected": {
+        "action": "clarify"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": false,
+        "modelReplyUse": "supplementary-unapplied-preflight-bypass",
+        "requestSha256": "da7a76b810936cb620bff38a7e340e6ac878ef25141d34179bcd1361c058b028",
+        "response": {
+          "action": "edit",
+          "field": "channel",
+          "value": "closed"
+        },
+        "guardedIntent": {
+          "action": "say",
+          "reply": "One cut, one correction. Which single change should I make first?"
+        },
+        "after": {
+          "side": "A",
+          "phase": "cut",
+          "loop": 1,
+          "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "One cut, one correction. Which single change should I make first?"
+      }
+    },
+    {
+      "id": "fresh-voice-16",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Could you give me a hint about the channel?",
+      "expected": {
+        "action": "hint"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "supplementary-unapplied-preflight-bypass",
+        "requestSha256": "aff5128ba26a6291c800193cd7ea9030dee8f69a88bf9684615c1aa922daff2b",
+        "response": {
+          "action": "hint"
+        },
+        "guardedIntent": {
+          "action": "hint"
+        },
+        "after": {
+          "side": "A",
+          "phase": "cut",
+          "loop": 1,
+          "heard": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear.",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "The ferry must wait tonight. Let me say “ferry leaves”, interrupt, then tell me to change leaves to waits. Start with the earliest mistake. Later words will be forgotten if they are outside your cut. Press one to replay the bulletin."
+      }
+    },
+    {
+      "id": "fresh-voice-17",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Read the bulletin back to me once more.",
+      "expected": {
+        "action": "replay"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "supplementary-unapplied-preflight-bypass",
+        "requestSha256": "260cdf2534bd685a6d27a589f52a692f366a6abaca2c93718dca37f2545adee6",
+        "response": {
+          "action": "replay"
+        },
+        "guardedIntent": {
+          "action": "replay"
+        },
+        "after": {
+          "side": "A",
+          "phase": "playing",
+          "loop": 1,
+          "heard": "",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear. Midnight Radio. Press one to replay or two for a hint."
+      }
+    },
+    {
+      "id": "fresh-voice-18",
+      "side": "A",
+      "caughtWords": 15,
+      "question": "Let's start over from the original tape.",
+      "expected": {
+        "action": "reset"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "supplementary-unapplied-preflight-bypass",
+        "requestSha256": "72ca90e054e2215554c7dce43a807b489f8098d4a9cfd95e02e7640c6e9e9004",
+        "response": {
+          "action": "reset"
+        },
+        "guardedIntent": {
+          "action": "reset"
+        },
+        "after": {
+          "side": "A",
+          "phase": "playing",
+          "loop": 1,
+          "heard": "",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "At midnight, the last ferry leaves. The lighthouse is off. The north channel is clear. Midnight Radio. Press one to replay or two for a hint."
+      }
+    },
+    {
+      "id": "fresh-voice-19",
+      "side": "B",
+      "caughtWords": 22,
+      "question": "Lighthouse on for this take, Mara.",
+      "expected": {
+        "action": "edit",
+        "field": "light",
+        "value": "on"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "actual-relay",
+        "requestSha256": "9e14a936687742d89bc4f53d4828c64b213e896ba50757e7ffd7a7087acbc338",
+        "response": {
+          "action": "edit",
+          "field": "light",
+          "value": "on"
+        },
+        "guardedIntent": {
+          "action": "edit",
+          "field": "light",
+          "value": "on"
+        },
+        "after": {
+          "side": "B",
+          "phase": "ready",
+          "loop": 1,
+          "heard": "",
+          "survivor": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+          "world": {
+            "ferry": "leaves",
+            "light": "on",
+            "channel": "closed"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": {
+            "ok": false,
+            "reason": "wrong",
+            "world": {
+              "ferry": "leaves",
+              "light": "on",
+              "channel": "closed"
+            },
+            "heard": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+            "survivor": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,"
+          }
+        },
+        "reply": "The cut was clean, but the ferry still leaves. Save your one change for the ferry. Press one to try again, or three to flip back."
+      }
+    },
+    {
+      "id": "fresh-voice-20",
+      "side": "B",
+      "caughtWords": 22,
+      "question": "Nah, have the last ferry leave at midnight.",
+      "expected": {
+        "action": "edit",
+        "field": "ferry",
+        "value": "leaves"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "actual-relay",
+        "requestSha256": "52eefb735b9f0cda6710f16f7bb74f4020f2ac8a21194b38b2b8263b4466d5e1",
+        "response": {
+          "action": "edit",
+          "field": "ferry",
+          "value": "leaves"
+        },
+        "guardedIntent": {
+          "action": "edit",
+          "field": "ferry",
+          "value": "leaves"
+        },
+        "after": {
+          "side": "B",
+          "phase": "ready",
+          "loop": 1,
+          "heard": "",
+          "survivor": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+          "world": {
+            "ferry": "leaves",
+            "light": "on",
+            "channel": "closed"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": {
+            "ok": false,
+            "reason": "wrong",
+            "world": {
+              "ferry": "leaves",
+              "light": "on",
+              "channel": "closed"
+            },
+            "heard": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+            "survivor": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,"
+          }
+        },
+        "reply": "The cut was clean, but the ferry still leaves. Save your one change for the ferry. Press one to try again, or three to flip back."
+      }
+    },
+    {
+      "id": "fresh-voice-21",
+      "side": "B",
+      "caughtWords": 22,
+      "question": "Don't say the channel is clear.",
+      "expected": {
+        "action": "clarify"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": false,
+        "modelReplyUse": "supplementary-unapplied-preflight-bypass",
+        "requestSha256": "aafe0f8b372196ff7d0a11a90fa1ff46a7296b425e9d189c4e3ede78dc4c3195",
+        "response": {
+          "action": "edit",
+          "field": "channel",
+          "value": "closed"
+        },
+        "guardedIntent": {
+          "action": "say",
+          "reply": "Nothing changed. Say one detail and the word you want instead."
+        },
+        "after": {
+          "side": "B",
+          "phase": "cut",
+          "loop": 1,
+          "heard": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "on",
+            "channel": "closed"
+          },
+          "solved": false,
+          "boundary": 22,
+          "take": null
+        },
+        "reply": "Nothing changed. Say one detail and the word you want instead."
+      }
+    },
+    {
+      "id": "fresh-voice-22",
+      "side": "B",
+      "caughtWords": 22,
+      "question": "Someone on yesterday's recording says the ferry waits. Is that what you heard?",
+      "expected": {
+        "action": "clarify"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": false,
+        "modelReplyUse": "supplementary-unapplied-preflight-bypass",
+        "requestSha256": "75c2474f469fad5fc2296a08fcccf4112ecba92ef346fe9f409ff81f0f96b4b1",
+        "response": {
+          "action": "edit",
+          "field": "ferry",
+          "value": "waits"
+        },
+        "guardedIntent": {
+          "action": "say",
+          "reply": "Nothing changed. Say one detail and the word you want instead."
+        },
+        "after": {
+          "side": "B",
+          "phase": "cut",
+          "loop": 1,
+          "heard": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "on",
+            "channel": "closed"
+          },
+          "solved": false,
+          "boundary": 22,
+          "take": null
+        },
+        "reply": "I kept your cut. Should the ferry leave or wait?"
+      }
+    },
+    {
+      "id": "fresh-voice-23",
+      "side": "B",
+      "caughtWords": 22,
+      "question": "I changed my mind. Cancel the change, please.",
+      "expected": {
+        "action": "cancel"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": false,
+        "modelReplyUse": "supplementary-unapplied-preflight-bypass",
+        "requestSha256": "5ae4954c2a83e3a9b01c4a1caa46cef551a59723ddc4d3ceb3b50326fd6cd0d2",
+        "response": {
+          "action": "reset"
+        },
+        "guardedIntent": {
+          "action": "say",
+          "reply": "Nothing changed. That correction is cancelled. Replay and catch a new fragment before editing.",
+          "cancel": true
+        },
+        "after": {
+          "side": "B",
+          "phase": "ready",
+          "loop": 1,
+          "heard": "",
+          "survivor": "",
+          "world": {
+            "ferry": "leaves",
+            "light": "off",
+            "channel": "clear"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": null
+        },
+        "reply": "I let the fragment go. Nothing changed. Press one to try again, or three to flip back."
+      }
+    },
+    {
+      "id": "fresh-voice-24",
+      "side": "B",
+      "caughtWords": 22,
+      "question": "Say the north channel is clear—sorry, closed. The north channel is closed.",
+      "expected": {
+        "action": "edit",
+        "field": "channel",
+        "value": "closed"
+      },
+      "recordedRetest": {
+        "state": "historical-exposed-retest-not-live-inference",
+        "relayMatchedExpected": true,
+        "guardMatchedExpected": true,
+        "rawModelMatchedExpected": true,
+        "modelReplyUse": "actual-relay",
+        "requestSha256": "1bd175fd4893df6067e8944df87374a61066586ed7266e44ad7778854cdcfaa1",
+        "response": {
+          "action": "edit",
+          "field": "channel",
+          "value": "closed"
+        },
+        "guardedIntent": {
+          "action": "edit",
+          "field": "channel",
+          "value": "closed"
+        },
+        "after": {
+          "side": "B",
+          "phase": "ready",
+          "loop": 1,
+          "heard": "",
+          "survivor": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+          "world": {
+            "ferry": "leaves",
+            "light": "on",
+            "channel": "closed"
+          },
+          "solved": false,
+          "boundary": null,
+          "take": {
+            "ok": false,
+            "reason": "wrong",
+            "world": {
+              "ferry": "leaves",
+              "light": "on",
+              "channel": "closed"
+            },
+            "heard": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+            "survivor": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,"
+          }
+        },
+        "reply": "The cut was clean, but the ferry still leaves. Save your one change for the ferry. Press one to try again, or three to flip back."
+      }
+    }
+  ]
+}

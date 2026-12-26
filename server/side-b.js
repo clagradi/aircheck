@@ -38,7 +38,7 @@ export class FlipSide {
   }
 
   intro() {
-    return 'Side B. Yesterday’s broadcast is bleeding through. I can fix one word. Keep the ferry waiting, the light on and the north channel closed. Press one to play, or three to flip back.';
+    return 'Side B. Yesterday’s broadcast is bleeding through. Keep the ferry waiting, the light on and the north channel closed. You get one change. Ask “what if” to try it on a copy. Press one to play, or three to flip back.';
   }
 
   play() {
