@@ -19,7 +19,8 @@ export function createRehearsal({ now = Date.now } = {}) {
           const input = String(body.text ?? '').trim();
           if (!input || input.length > 1000) throw new Error('Use a short correction or ask for a hint.');
           const intent = scriptedIntent(input);
-          if (intent.action === 'reset') game = new AircheckGame({ now });
+          if (intent.cancel) game.cancelCut();
+          if (intent.action === 'reset') { game = new AircheckGame({ now }); result.reset = true; }
           else if (intent.action === 'hint') speech = game.hint();
           else if (intent.action === 'replay') speech = game.broadcast();
           else if (intent.action === 'edit') {
