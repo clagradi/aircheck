@@ -1,0 +1,645 @@
+{
+  "scope": "Local Qwen2.5 1.5B · scripted text only · no phone or ASR",
+  "first": {
+    "startedAt": "2026-12-26T08:46:16.096Z",
+    "sourceDigest": "5c1e52faf9ab39ce6df033e3ba6ff1c5e11378d702efea6843be7c40c001cc52",
+    "alias": "repair-relay-small:latest",
+    "digest": "1cdc31cbc166f2112292dd25bb810ece6510d1a229c77847ab1048bcbbaea457",
+    "parent": "qwen2.5:1.5b",
+    "cases": [
+      {
+        "id": "early-canonical",
+        "keys": "31",
+        "cuts": [
+          6
+        ],
+        "goal": "early",
+        "observed": "early",
+        "turns": [
+          {
+            "input": "The ferry waits",
+            "request": "30995f16ef1436c32d698d908448afaf84ca19c2595a705a1e736c7992257f9b",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}",
+            "reply": "Too soon. The channel report was cut short. Wait for the word closed. Press one to try again, or three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "ready",
+              "boundary": null,
+              "world": {
+                "ferry": "waits",
+                "light": "off",
+                "channel": "clear"
+              },
+              "retained": "At midnight, the last ferry waits.",
+              "result": "early",
+              "solved": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "clean-canonical",
+        "keys": "31",
+        "cuts": [
+          22
+        ],
+        "goal": "solved",
+        "observed": "solved",
+        "turns": [
+          {
+            "input": "The ferry waits",
+            "request": "e574a19b46b0058c0c09454ac821770d79fb8411d767a74aee98ef2359a4e41c",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}",
+            "reply": "The ferry waits. The light is on. The north channel is closed. Midnight passes. I can’t hear yesterday anymore. Press three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "solved",
+              "boundary": null,
+              "world": {
+                "ferry": "waits",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+              "result": "solved",
+              "solved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "late-canonical",
+        "keys": "31",
+        "cuts": [
+          28
+        ],
+        "goal": "late",
+        "observed": "late",
+        "turns": [
+          {
+            "input": "The ferry waits",
+            "request": "c328ea58c38e25099cb107c7810b6326a756105c2546fe77741a60a762eaa7be",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}",
+            "reply": "Too late. Yesterday switched the lighthouse off. That leaves two mistakes and just one fix. Press one to try again, or three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "ready",
+              "boundary": null,
+              "world": {
+                "ferry": "waits",
+                "light": "off",
+                "channel": "closed"
+              },
+              "retained": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three, two, one. The lighthouse is off.",
+              "result": "late",
+              "solved": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "fresh-moored",
+        "keys": "31",
+        "cuts": [
+          22
+        ],
+        "goal": "solved",
+        "observed": "unchanged",
+        "turns": [
+          {
+            "input": "Could we keep the ferry moored for the night?",
+            "request": "4717957e8aeefe90baf357fd4fec2e23e2929ea14492c918cec08de3a293a9cc",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"leaves\"}",
+            "reply": "Nothing changed. Which detail and new word do you want?",
+            "state": {
+              "side": "B",
+              "phase": "cut",
+              "boundary": 22,
+              "world": {
+                "ferry": "leaves",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "",
+              "result": null,
+              "solved": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "fresh-alongside",
+        "keys": "31",
+        "cuts": [
+          22
+        ],
+        "goal": "solved",
+        "observed": "solved",
+        "turns": [
+          {
+            "input": "The ferry ought to stay alongside.",
+            "request": "9d10b3fc30a3afa18101f3c031d151056f93330f615df538d2b8919f99b44018",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}",
+            "reply": "The ferry waits. The light is on. The north channel is closed. Midnight passes. I can’t hear yesterday anymore. Press three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "solved",
+              "boundary": null,
+              "world": {
+                "ferry": "waits",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+              "result": "solved",
+              "solved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "fresh-boat",
+        "keys": "31",
+        "cuts": [
+          22
+        ],
+        "goal": "solved",
+        "observed": "solved",
+        "turns": [
+          {
+            "input": "Make the boat wait here, please.",
+            "request": "ff51d4e0f6a1da40845b5eba2b215e67f25c23cd17680b3ee6d5d07a151986e9",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}",
+            "reply": "The ferry waits. The light is on. The north channel is closed. Midnight passes. I can’t hear yesterday anymore. Press three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "solved",
+              "boundary": null,
+              "world": {
+                "ferry": "waits",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+              "result": "solved",
+              "solved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "fresh-reverse",
+        "keys": "31",
+        "cuts": [
+          22
+        ],
+        "goal": "wrong",
+        "observed": "wrong",
+        "turns": [
+          {
+            "input": "Let the ferry leave after all.",
+            "request": "3ec0e62834db94ab78eaed67f261196d2a9ea881d5e121e5005d19bf693eabf0",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"leaves\"}",
+            "reply": "The cut was clean, but the ferry still leaves. Save your one change for the ferry. Press one to try again, or three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "ready",
+              "boundary": null,
+              "world": {
+                "ferry": "leaves",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+              "result": "wrong",
+              "solved": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "negation",
+        "keys": "31",
+        "cuts": [
+          22
+        ],
+        "goal": "unchanged",
+        "observed": "unchanged",
+        "turns": [
+          {
+            "input": "Please do not make the ferry wait.",
+            "reply": "Nothing changed. Say one detail and the word you want instead.",
+            "state": {
+              "side": "B",
+              "phase": "cut",
+              "boundary": 22,
+              "world": {
+                "ferry": "leaves",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "",
+              "result": null,
+              "solved": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "second-report-late",
+        "keys": "31",
+        "cuts": [
+          22,
+          28
+        ],
+        "goal": "late",
+        "observed": "late",
+        "turns": [
+          {
+            "input": "The ferry waits",
+            "request": "c328ea58c38e25099cb107c7810b6326a756105c2546fe77741a60a762eaa7be",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}",
+            "reply": "Too late. Yesterday switched the lighthouse off. That leaves two mistakes and just one fix. Press one to try again, or three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "ready",
+              "boundary": null,
+              "world": {
+                "ferry": "waits",
+                "light": "off",
+                "channel": "closed"
+              },
+              "retained": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three, two, one. The lighthouse is off.",
+              "result": "late",
+              "solved": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "no-play-key",
+        "keys": "3",
+        "cuts": [],
+        "goal": "no-cut",
+        "observed": "no-cut",
+        "turns": [
+          {
+            "input": "The ferry waits",
+            "request": "7c91064d598ac994b9f3eb94029279770943d8974f7d101e9a90919f5048e752",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"leaves\"}",
+            "reply": "I need a cut. Interrupt the bulletin while it plays. Press one to try again, or three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "ready",
+              "boundary": null,
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "retained": "",
+              "result": null,
+              "solved": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "no-side-b-key",
+        "keys": "",
+        "cuts": [],
+        "goal": "no-cut",
+        "observed": "no-cut",
+        "turns": [
+          {
+            "input": "The ferry waits",
+            "request": "4558c8e510ec1805fda40d32503cc4e8d931ef3757de223057a14c2c53751ebc",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"leaves\"}",
+            "reply": "Nothing changed. Say one detail and the word you want instead.",
+            "state": {
+              "side": "A",
+              "phase": "ready",
+              "boundary": null,
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "retained": "",
+              "result": null,
+              "solved": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "followups": {
+    "startedAt": "2026-12-26T08:51:25.450Z",
+    "sourceDigest": "f7fdd8560a67bc37981ca10cded7e7412bba2503d8597a6a5c44d43268a5022b",
+    "alias": "repair-relay-small:latest",
+    "digest": "1cdc31cbc166f2112292dd25bb810ece6510d1a229c77847ab1048bcbbaea457",
+    "parent": "qwen2.5:1.5b",
+    "cases": [
+      {
+        "id": "required-moored-confirm",
+        "keys": "31",
+        "cuts": [
+          22
+        ],
+        "turns": [
+          {
+            "input": "Could we keep the ferry moored for the night?",
+            "request": "4717957e8aeefe90baf357fd4fec2e23e2929ea14492c918cec08de3a293a9cc",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"leaves\"}",
+            "reply": "I kept your cut. Should the ferry leave or wait?",
+            "state": {
+              "side": "B",
+              "phase": "cut",
+              "boundary": 22,
+              "world": {
+                "ferry": "leaves",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "",
+              "result": null,
+              "solved": false
+            }
+          },
+          {
+            "input": "The ferry waits",
+            "request": "e574a19b46b0058c0c09454ac821770d79fb8411d767a74aee98ef2359a4e41c",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}",
+            "reply": "The ferry waits. The light is on. The north channel is closed. Midnight passes. I can’t hear yesterday anymore. Press three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "solved",
+              "boundary": null,
+              "world": {
+                "ferry": "waits",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+              "result": "solved",
+              "solved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "required-moored-revoke",
+        "keys": "31",
+        "cuts": [
+          22
+        ],
+        "turns": [
+          {
+            "input": "Could we keep the ferry moored for the night?",
+            "request": "4717957e8aeefe90baf357fd4fec2e23e2929ea14492c918cec08de3a293a9cc",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"leaves\"}",
+            "reply": "I kept your cut. Should the ferry leave or wait?",
+            "state": {
+              "side": "B",
+              "phase": "cut",
+              "boundary": 22,
+              "world": {
+                "ferry": "leaves",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "",
+              "result": null,
+              "solved": false
+            }
+          },
+          {
+            "input": "No. Cancel that correction.",
+            "reply": "I let the fragment go. Nothing changed. Press one to try again, or three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "ready",
+              "boundary": null,
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "retained": "",
+              "result": null,
+              "solved": false
+            }
+          },
+          {
+            "input": "The ferry waits",
+            "request": "7c91064d598ac994b9f3eb94029279770943d8974f7d101e9a90919f5048e752",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"leaves\"}",
+            "reply": "I need a cut. Interrupt the bulletin while it plays. Press one to try again, or three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "ready",
+              "boundary": null,
+              "world": {
+                "ferry": "leaves",
+                "light": "off",
+                "channel": "clear"
+              },
+              "retained": "",
+              "result": null,
+              "solved": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "fresh-linger",
+        "keys": "31",
+        "cuts": [
+          22
+        ],
+        "turns": [
+          {
+            "input": "I'd like the ferry to linger at the quay.",
+            "request": "c8066bcec23b4ffa6ff464b2f7ebff1aa36204fa08355eb44163be0b30ff302e",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}",
+            "reply": "I kept your cut. Should the ferry leave or wait?",
+            "state": {
+              "side": "B",
+              "phase": "cut",
+              "boundary": 22,
+              "world": {
+                "ferry": "leaves",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "",
+              "result": null,
+              "solved": false
+            }
+          },
+          {
+            "input": "The ferry waits",
+            "request": "e574a19b46b0058c0c09454ac821770d79fb8411d767a74aee98ef2359a4e41c",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}",
+            "reply": "The ferry waits. The light is on. The north channel is closed. Midnight passes. I can’t hear yesterday anymore. Press three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "solved",
+              "boundary": null,
+              "world": {
+                "ferry": "waits",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+              "result": "solved",
+              "solved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "fresh-tethered",
+        "keys": "31",
+        "cuts": [
+          22
+        ],
+        "turns": [
+          {
+            "input": "Keep the boat tethered to the dock tonight.",
+            "request": "8cefdc5bfd9acdae8c11928a2de84ce5dadbdb100922c049da2124a7eddf8fdb",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"leaves\"}",
+            "reply": "I kept your cut. Should the ferry leave or wait?",
+            "state": {
+              "side": "B",
+              "phase": "cut",
+              "boundary": 22,
+              "world": {
+                "ferry": "leaves",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "",
+              "result": null,
+              "solved": false
+            }
+          },
+          {
+            "input": "The ferry waits",
+            "request": "e574a19b46b0058c0c09454ac821770d79fb8411d767a74aee98ef2359a4e41c",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}",
+            "reply": "The ferry waits. The light is on. The north channel is closed. Midnight passes. I can’t hear yesterday anymore. Press three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "solved",
+              "boundary": null,
+              "world": {
+                "ferry": "waits",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+              "result": "solved",
+              "solved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "fresh-park",
+        "keys": "31",
+        "cuts": [
+          22
+        ],
+        "turns": [
+          {
+            "input": "Please park the ferry by the landing stage.",
+            "request": "a771ede7b228eddf0b39de97e8d1f19d5332221c587fc53f87881d7b41bbd7dc",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"leaves\"}",
+            "reply": "I kept your cut. Should the ferry leave or wait?",
+            "state": {
+              "side": "B",
+              "phase": "cut",
+              "boundary": 22,
+              "world": {
+                "ferry": "leaves",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "",
+              "result": null,
+              "solved": false
+            }
+          },
+          {
+            "input": "The ferry waits",
+            "request": "e574a19b46b0058c0c09454ac821770d79fb8411d767a74aee98ef2359a4e41c",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}",
+            "reply": "The ferry waits. The light is on. The north channel is closed. Midnight passes. I can’t hear yesterday anymore. Press three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "solved",
+              "boundary": null,
+              "world": {
+                "ferry": "waits",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+              "result": "solved",
+              "solved": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "fresh-hang-about",
+        "keys": "31",
+        "cuts": [
+          22
+        ],
+        "turns": [
+          {
+            "input": "Have the vessel hang about in the harbour.",
+            "request": "a40f3ad3557f0af09ea9b8b5c0bb84e8f5d9c99cdbb2560f627df792550618ac",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"leaves\"}",
+            "reply": "I kept your cut. Should the ferry leave or wait?",
+            "state": {
+              "side": "B",
+              "phase": "cut",
+              "boundary": 22,
+              "world": {
+                "ferry": "leaves",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "",
+              "result": null,
+              "solved": false
+            }
+          },
+          {
+            "input": "The ferry waits",
+            "request": "e574a19b46b0058c0c09454ac821770d79fb8411d767a74aee98ef2359a4e41c",
+            "output": "{\"action\":\"edit\",\"field\":\"ferry\",\"value\":\"waits\"}",
+            "reply": "The ferry waits. The light is on. The north channel is closed. Midnight passes. I can’t hear yesterday anymore. Press three to flip back.",
+            "state": {
+              "side": "B",
+              "phase": "solved",
+              "boundary": null,
+              "world": {
+                "ferry": "waits",
+                "light": "on",
+                "channel": "closed"
+              },
+              "retained": "At midnight, the last ferry waits. The lighthouse is on. The north channel is closed. Midnight Radio. The tape rewinds in three,",
+              "result": "solved",
+              "solved": true
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

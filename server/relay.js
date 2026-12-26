@@ -2,6 +2,7 @@ import { AircheckGame, FACTS, constrainIntent, intentConstraint } from '../share
 import { inferIntent } from './ai.js';
 import { oneChangePrompt } from './one-change.js';
 import { reviewRevision } from './revision.js';
+import { FlipSide } from './side-b.js';
 
 // A caller needs time to interrupt after hearing the final word, “clear”.
 // Only a prefix of this exact on-air sign-off may be trimmed from a cut.
@@ -41,6 +42,7 @@ export class RelaySession {
     this.game = new AircheckGame({ now });
     this.generation = 0;
     this.abort = null;
+    this.sideB = null;
     this.ready = false;
     this.closed = false;
     this.turnCount = 0;
@@ -53,7 +55,7 @@ export class RelaySession {
   broadcast() {
     const story = this.game.broadcast();
     const ending = this.game.solved
-      ? 'The whole fragment survived. For once, midnight passes. Thank you for staying on the line.'
+      ? 'The whole fragment survived. For once, midnight passes. I found another recording. Press three to flip the tape.'
       : SIGN_OFF;
     this.text(story + ' ' + ending);
   }
@@ -76,11 +78,25 @@ export class RelaySession {
     if (!this.ready) throw new Error('Setup must arrive first.');
     if (data.type === 'interrupt') {
       this.cancel();
+      if (this.sideB) return this.sideB.interrupt(data.utteranceUntilInterrupt);
       return this.game.interrupt(storyPrefix(this.game, data.utteranceUntilInterrupt), data.durationUntilInterruptMs, 'Twilio-reported playback');
     }
     if (data.type === 'dtmf') {
       this.cancel();
       if (data.digit === '#') return this.end('caller-ended');
+      if (data.digit === '3') {
+        if (this.sideB) {
+          this.sideB = null;
+          return this.broadcast();
+        }
+        this.sideB = new FlipSide();
+        return this.text(this.sideB.intro());
+      }
+      if (this.sideB) {
+        if (data.digit === '2') return this.text(this.sideB.hint());
+        if (data.digit === '0' || data.digit === '1') return this.text(this.sideB.play());
+        return;
+      }
       if (data.digit === '1') return this.broadcast();
       if (data.digit === '2') return this.text(this.game.speak(this.game.hint() + REPLAY));
       if (data.digit === '0') {
@@ -115,9 +131,10 @@ export class RelaySession {
     try {
       const safe = intentConstraint(input);
       const question = safe && safe.action !== 'edit' ? safe : oneChangePrompt(input);
-      const proposed = question ?? await this.intentFn(input, this.game, this.config, controller.signal);
+      const proposed = question ?? await this.intentFn(input, this.sideB ?? this.game, this.config, controller.signal);
       if (this.closed || generation !== this.generation) return;
       const intent = constrainIntent(input, reviewRevision(input, proposed));
+      if (this.sideB) return this.text(this.sideB.answer(intent, Boolean(question || intent !== proposed), input));
       if (intent.cancel) this.game.cancelCut();
       this.game.record('response', 'The reply was prepared.', { responseMs: this.now() - start });
       if (intent.action === 'reset') this.game = new AircheckGame({ now: this.now });
@@ -140,6 +157,9 @@ export class RelaySession {
       this.text(this.game.speak(authored ? intent.reply : noEdit(this.game, input)));
     } catch (error) {
       if (this.closed || generation !== this.generation || controller.signal.aborted) return;
+      if (this.sideB) return this.text(this.sideB.dialogue(this.sideB.phase === 'cut'
+        ? 'The signal faded. I still have your cut. Try that correction again.'
+        : 'I lost the signal. Press one to replay side B.'));
       this.game.record('model-error', 'The AI reply was unavailable. The archive was not changed.');
       this.text(this.game.speak('The signal faded before I could check that. Your saved fragment is unchanged. Say that again, or press two for a hint.'));
     } finally {
@@ -150,7 +170,10 @@ export class RelaySession {
   end(reason = 'time-limit') {
     if (this.closed) return;
     this.cancel();
-    this.send({ type: 'end', handoffData: JSON.stringify({ reason, solved: this.game.solved, loops: this.game.loop }) });
+    const tape = this.sideB ?? this.game;
+    const outcome = { reason, solved: tape.solved, loops: tape.loop };
+    if (this.sideB) outcome.side = 'B';
+    this.send({ type: 'end', handoffData: JSON.stringify(outcome) });
     this.closed = true;
     this.onEnd();
   }

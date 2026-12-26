@@ -206,11 +206,14 @@ try {
     assert.deepEqual(report.checks,expectedChecks);
     const normalise = sessions => sessions.map(row=>({...row,turns:row.turns.map(({promptToReplyMs,...turn})=>turn)}));
     // Preserve the recordings and compare every response, allowing only the
-    // old station outro to change. Model inputs and game states stay exact.
+    // two station outros to change. Model inputs and game states stay exact.
     const original = ' Midnight Radio. The tape rewinds in three, two, one.';
     const current = ' Midnight Radio. Press one to replay or two for a hint.';
+    const oldWin = ' The whole fragment survived. For once, midnight passes. Thank you for staying on the line.';
+    const newWin = ' The whole fragment survived. For once, midnight passes. I found another recording. Press three to flip the tape.';
     const expected = normalise(prior.sessions);
     for (const {turns} of expected) for (const turn of turns) {
+      if (turn.response.endsWith(oldWin)) turn.response = turn.response.slice(0,-oldWin.length) + newWin;
       if (turn.response.endsWith(original)) turn.response = turn.response.slice(0,-original.length) + current;
     }
     assert.deepEqual(normalise(report.sessions),expected);

@@ -11,6 +11,21 @@ const sentences = new Map([
 const rewind = [16.89, 22.05];
 const victory = [22.38, 27.31];
 
+// Reuse the master, including the complete countdown and the old report.
+// No carrier timing is inferred from this recording.
+export function sideBPlan() {
+  const opening = tapePlan('At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed.', false);
+  const offset = opening.clips[3].offset;
+  const count = [17.58,18.08,18.39,18.65,19.12,19.35,19.95,20.96,21.80];
+  const [from, to, markers] = sentences.get('The lighthouse is off.');
+  return {
+    clips: [...opening.clips, { offset:opening.duration, from, length:to-from }],
+    ends: [...opening.ends, ...count.map(t => offset + t - rewind[0]),
+      ...markers.map(t => opening.duration + t - from)],
+    duration: opening.duration + (to - from),
+  };
+}
+
 export function tapePlan(text, solved) {
   const lines = text.trim().split(/(?<=\.)\s+/);
   if (lines.length !== 3 || !lines.every(line => sentences.has(line))) return null;

@@ -2,11 +2,15 @@
 
 A fictional telephone puzzle where interrupting the announcer changes the story.
 
-[Play the browser rehearsal](https://clagradi.github.io/aircheck/) · [Read the rules of the archive](docs/demo-script.md) · [Verification](docs/verification.md) · [Listen to the caller test](docs/spoken.md)
+[Play side A](https://clagradi.github.io/aircheck/) · [Flip directly to side B](https://clagradi.github.io/aircheck/#side-b) · [Try the one-word experiment](docs/side-b.md) · [Verification](docs/verification.md) · [Listen to the caller test](docs/spoken.md)
 
 Mara reads a corrupted midnight bulletin. The caller interrupts a wrong detail, then corrects one word. Only the reported spoken prefix becomes the archive’s next memory. The world is reconstructed from that fragment. Cutting too early can erase a previous repair.
 
-The playable slice has three changes. The last ferry must wait, the lighthouse must be on, and the north channel must be closed. Keep all three inside one surviving fragment to restore the bulletin.
+**Side B · Yesterday cuts in.** Mara has time to fix one word. Stop her too soon and the channel report goes missing. Let her finish and a different recording gets the last word. Watch the light on the water. Cut with Space, tap **Cut here** or choose **Cut without a timer** for the complete transcript. You can flip back without losing side A.
+
+[![Night over North Harbour with the tape waiting for a cut](docs/side-b.png)](https://clagradi.github.io/aircheck/#side-b)
+
+**Side A** has three changes. The last ferry must wait, the lighthouse must be on, and the north channel must be closed. Keep all three inside one surviving fragment to restore the bulletin.
 
 Select **What would a later cut save?** beside the surviving fragment to try **One correction. Two midnights.** Move a whole-word cut across the same practice bulletin. Two independent replays of the story engine show the same ferry correction losing or preserving earlier light and channel repairs. Either ending can use the existing recording. The practice tape never edits your archive; opening it stops playback, and Play bulletin returns to your game.
 
@@ -19,7 +23,7 @@ Select **What would a later cut save?** beside the surviving fragment to try **O
 - Automated game, transport, HTTP, WebSocket, browser and accessibility checks with synthetic data.
 - Live telephone service requires a configured Twilio number, a WebSocket host and an authorized model provider. A real telephone call has not been verified.
 
-Turn on **Hear Mara** before starting. The game stitches together three sentences from a single studio recording to match your choices, then plays a countdown. Cutting during the countdown catches the whole bulletin. All eight versions use the same voice, and no new speech has to be generated while you play.
+On side A, turn on **Hear Mara** before starting. On side B, **Mara’s voice** is selected and runs only after you press Play. The game stitches together three sentences from a single studio recording to match your choices, then plays a countdown. Cutting during the countdown catches the whole bulletin. All eight versions use the same voice, and no new speech has to be generated while you play.
 
 The 270 KiB [AI voice recording](public/mara.mp3) was created for this game with Sound (VoiceCaster). The browser downloads it only on request. The [word markers](public/tape.js) use Web Audio time. They are hand-aligned estimates, and the tape graphic represents the words. Silent mode has its own caption clock. A device-local English voice can read hints when available. The optional tape texture is procedural noise. The browser never requests microphone access.
 
@@ -89,7 +93,8 @@ The `GET /api/status` endpoint distinguishes configuration from live verificatio
 - The station opens with the three goals. Speak over the bulletin to catch a fragment, then state one correction.
 - If a shorter cut erases an earlier correction, Mara names the lost detail. Press 1 to hear the new bulletin. Interrupting the explanation itself cannot change the story.
 - Say “play”, “help” or “start over”.
-- Press 1 to repeat the bulletin, 2 for a hint, 0 to reset, or # to end the session.
+- Press 1 to repeat the bulletin, 2 for a hint, 0 to reset the current side, or # to end the session.
+- Press 3 to flip the tape. Press 1 after the introduction to start side B. Press 3 again to return to your saved side A. Each new take on B starts from the same five lines. See [the one-word puzzle and reproducible model replay](docs/side-b.md).
 
 Only a cut belonging to the current bulletin can authorize an edit. A partial word cannot authorize changing the whole detail. Unknown facts and invalid model output leave the archive unchanged.
 
@@ -127,7 +132,7 @@ Browser rehearsal
     same story engine     scripted intent recognition, captions, optional audio
 ```
 
-`shared/game.js` is the authoritative world. The model proposes an intent. Mara speaks from the actual archive, so a sentence such as “Ferry is now waiting” in a model response can never masquerade as an edit receipt. `server/relay.js` owns the lifecycle and invalidates obsolete responses after interruption. The model request has an eight-second timeout. Deterministic bulletin text is sent immediately after validated changes. The JSON intent request currently completes before its response is spoken, so there is no claim of measured model-streaming latency.
+`shared/game.js` and `shared/side-b.js` determine the world for each recording. The model proposes an intent. Mara speaks from the actual archive, so a sentence such as “Ferry is now waiting” in a model response can never masquerade as an edit receipt. `server/relay.js` owns the lifecycle and invalidates obsolete responses after interruption. The model request has an eight-second timeout. Deterministic bulletin text is sent immediately after validated changes. The JSON intent request currently completes before its response is spoken, so there is no claim of measured model-streaming latency.
 
 ### Limits and data
 
@@ -145,6 +150,7 @@ npm test
 node scripts/replay-intents.mjs
 node scripts/replay-revisions.mjs
 node scripts/replay-callers.mjs
+node scripts/replay-side-b.mjs
 node scripts/spoken-run.mjs
 node scripts/spoken-run.mjs --vocabulary
 npm run test:browser

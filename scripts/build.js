@@ -5,11 +5,11 @@ import path from 'node:path';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const out = path.join(root, 'dist');
 await mkdir(out, { recursive: true });
-for (const name of ['app.js', 'tape.js', 'mara.mp3', 'style.css', 'icon.svg']) {
+for (const name of ['app.js', 'flip.js', 'flip.css', 'tape.js', 'mara.mp3', 'style.css', 'icon.svg']) {
   await cp(path.join(root, 'public', name), path.join(out, name));
 }
 await mkdir(path.join(out, 'shared'), { recursive: true });
-for (const name of ['game.js', 'rehearsal.js']) {
+for (const name of ['game.js', 'rehearsal.js', 'side-b.js']) {
   await cp(path.join(root, 'shared', name), path.join(out, 'shared', name));
 }
 const source = await readFile(path.join(root, 'public/index.html'), 'utf8');

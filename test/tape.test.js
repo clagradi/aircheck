@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tapePlan, cueTape } from '../public/tape.js';
+import { SIDE_B_WORDS } from '../shared/side-b.js';
+import { tapePlan, cueTape, sideBPlan } from '../public/tape.js';
 import { AircheckGame } from '../shared/game.js';
 
 test('all eight reachable bulletins have ordered word endings and a separate closing line', () => {
@@ -26,6 +27,19 @@ test('all eight reachable bulletins have ordered word endings and a separate clo
   }
   assert.equal(sources.size, 8);
   assert.equal(tapePlan('This is a hint.', false), null);
+});
+
+test('the countdown spans a real word window and the last take overwrites only after off', () => {
+  const b=sideBPlan();
+  assert.equal(b.ends.length,SIDE_B_WORDS.length);
+  assert.equal(b.clips.length,5);
+  assert.ok(b.ends.every((end,i) => end>(b.ends[i-1]||0)));
+  assert.equal(SIDE_B_WORDS[14],'closed.');
+  assert.equal(SIDE_B_WORDS[27],'off.');
+  assert.ok(b.ends[14]<b.clips[3].offset);
+  assert.ok(b.ends[23]<b.clips[4].offset);
+  assert.ok(b.ends[27]>b.clips[4].offset && b.ends[27]<b.duration);
+  assert.ok(b.ends[27]-b.ends[14]>6);
 });
 
 test('one interruption silences current and future takes exactly once', () => {

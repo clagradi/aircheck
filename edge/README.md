@@ -4,6 +4,8 @@ This optional backend answers **inbound** Twilio calls. It does not rent a numbe
 
 The Worker shares the game, relay state machine, prompt, output validation, signed callbacks and TwiML builder with Node. It uses Cloudflare's [Llama 3.3 70B binding](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/). One [SQLite Durable Object](https://developers.cloudflare.com/durable-objects/) keeps the station-wide counters. No public model endpoint or browser API is provided.
 
+**Optional hosted inference · Built with Llama.** A configured Worker would send short text prompts to the Cloudflare binding. The local Worker test uses a stub. This repository distributes no model weights. Review the [Llama 3.3 Community License](https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/LICENSE) and [model card](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/) before deploying that configuration.
+
 ## Test without a cloud account
 
 From the repository root with Node 22 or newer and npm installed, run the following.

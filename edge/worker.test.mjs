@@ -111,6 +111,27 @@ test('one live local socket processes the heard fragment and respects the turn c
   ws.close();
   assert.match(await (await voice(mf)).text(),/<Hangup/);
 });
+test('flipping the live local socket preserves side A and shares a single model quota',async t=>{
+  const mf=local(t,{MAX_DAILY_TURNS:'2'});
+  const ws=(await connect(mf)).webSocket;
+  ws.accept();
+  await reply(ws,{type:'setup',callSid,accountSid:account});
+  const key=digit=>reply(ws,{type:'dtmf',digit});
+  const say=()=>reply(ws,{type:'prompt',voicePrompt:'Have the boat stay at the pier',last:true});
+  const cut=utteranceUntilInterrupt=>ws.send(JSON.stringify({type:'interrupt',utteranceUntilInterrupt}));
+  cut('At midnight, the last ferry leaves.');
+  assert.match((await say()).token,/ferry waits/);
+  assert.match((await key('3')).token,/Side B/);
+  const other=await key('1');
+  assert.match(other.token,/lighthouse is on.*lighthouse is off/);
+  cut('At midnight, the last ferry leaves. The lighthouse is on. The north channel is closed.');
+  assert.match((await say()).token,/Midnight passes\./);
+  assert.match((await key('3')).token,/ferry waits.*lighthouse is off/);
+  const end=await say();
+  assert.equal(end.type,'end');
+  assert.equal(JSON.parse(end.handoffData).reason,'station-turn-limit');
+  ws.close();
+});
 test('a shared SQLite counter caps calls even after a socket ends',async t=>{
   const mf=local(t,{MAX_TOTAL_CALLS:'1'});
   const ws=(await connect(mf)).webSocket;

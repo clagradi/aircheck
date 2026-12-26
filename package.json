@@ -1,6 +1,6 @@
 {
   "name": "aircheck",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A telephone puzzle where an interruption becomes the archive's only surviving memory.",
   "type": "module",
@@ -12,7 +12,7 @@
     "start": "node --env-file-if-exists=.env server/index.js",
     "dev": "node --watch --env-file-if-exists=.env server/index.js",
     "test": "node --test test/*.test.js",
-    "check": "node --check server/index.js && node --check server/ai.js && node --check server/relay.js && node --check server/revision.js && node --check scripts/spoken-run.mjs && node --check scripts/replay-revisions.mjs && node --check shared/game.js && node --check public/app.js && node --check public/tape.js && node --check shared/rehearsal.js && node --check scripts/build.js && node --check scripts/serve-static.js",
+    "check": "node --check server/index.js && node --check server/ai.js && node --check server/relay.js && node --check server/side-b.js && node --check shared/side-b.js && node --check public/flip.js && node --check server/revision.js && node --check scripts/spoken-run.mjs && node --check scripts/replay-side-b.mjs && node --check scripts/replay-revisions.mjs && node --check shared/game.js && node --check public/app.js && node --check public/tape.js && node --check shared/rehearsal.js && node --check scripts/build.js && node --check scripts/serve-static.js",
     "test:browser": "playwright test",
     "test:static": "npm run build && AIRCHECK_STATIC=1 playwright test"
   },
