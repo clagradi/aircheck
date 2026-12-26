@@ -52,8 +52,8 @@ test('a signed voice webhook builds the configured WSS path and AI disclosure', 
   assert.match(xml, /\/twilio\/end/);
 });
 
-test('a signed WebSocket handshake handles setup without any provider request', async t => {
-  const { base } = await serverFor(t);
+test('a signed WebSocket uses the short call limit without any provider request', async t => {
+  const { base } = await serverFor(t, { ...fake, maxCallSeconds:60 });
   const signature = twilio.getExpectedTwilioSignature(fake.authToken, `${fake.publicBase}/twilio/relay`, {});
   const ws = new WebSocket(base.replace('http:', 'ws:') + '/twilio/relay', { headers: { 'x-twilio-signature': signature } });
   t.after(() => ws.terminate());
@@ -64,6 +64,12 @@ test('a signed WebSocket handshake handles setup without any provider request', 
   });
   assert.equal(frame.type, 'text');
   assert.match(frame.token, /ferry leaves/);
+  const notice = await new Promise((resolve, reject) => {
+    ws.once('message', raw => resolve(JSON.parse(raw.toString())));
+    ws.once('error', reject);
+    ws.send(JSON.stringify({type:'dtmf', digit:'3'}));
+  });
+  assert.match(notice.token, /stay on side A/);
 });
 
 test('the no-key rehearsal stays synthetic and completes all three corrections', async t => {

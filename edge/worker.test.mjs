@@ -188,3 +188,15 @@ test('a session with a different account closes before any game turn',async t=>{
   assert.equal(await closed,1008);
   ws.close();
 });
+
+test('the live local socket passes its configured short call limit to Mara',async t=>{
+  const mf=local(t,{MAX_CALL_SECONDS:'60'});
+  const ws=(await connect(mf)).webSocket;
+  ws.accept();
+  await reply(ws,{type:'setup',callSid,accountSid:account});
+  const answer=await reply(ws,{type:'dtmf',digit:'3'});
+  assert.match(answer.token,/stay on side A/);
+  assert.doesNotMatch(answer.token,/fresh call|press three/i);
+  const end=await reply(ws,{type:'dtmf',digit:'#'});
+  assert.equal(JSON.parse(end.handoffData).reason,'caller-ended');
+});

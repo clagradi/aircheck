@@ -96,7 +96,7 @@ The `GET /api/status` endpoint distinguishes configuration from live verificatio
 - If a shorter cut erases an earlier correction, Mara names the lost detail. Press 1 to hear the new bulletin. Interrupting the explanation itself cannot change the story.
 - Say “play”, “help” or “start over”.
 - Press 1 to repeat the bulletin, 2 for a hint, 0 to reset the current side, or # to end the session.
-- Press 3 to flip the tape. Press 1 after the introduction to start side B. Press 3 again to return to your saved side A. Each new take on B starts from the same five lines. See [the one-word puzzle and reproducible model replay](docs/side-b.md).
+- To play side B first, press 3 after the opening bulletin and 1 after the introduction. Press 3 again to return to side A. Near the end of a call Mara keeps the current recording instead of starting another puzzle. See [the one-word puzzle, time budget and model replay](docs/side-b.md).
 
 Only a cut belonging to the current bulletin can authorize an edit. A partial word cannot authorize changing the whole detail. Unknown facts and invalid model output leave the archive unchanged.
 

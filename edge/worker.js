@@ -125,7 +125,7 @@ export class Station {
       return result?.response ?? result?.choices?.[0]?.message?.content;
     };
     const session = new RelaySession({
-      config: { aiProvider: 'workers', aiModel: model, runBoundModel },
+      config: { aiProvider: 'workers', aiModel: model, runBoundModel, maxCallSeconds: cfg.seconds },
       send: data => { if (!gone && socket.readyState === 1) socket.send(JSON.stringify(data)); },
       onEnd: () => { finish = setTimeout(close, 750); },
     });

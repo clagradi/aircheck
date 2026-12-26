@@ -34,6 +34,16 @@ On an enabled line, **3** would introduce side B and **1** start the recording. 
 - [The story engine](../shared/side-b.js) determines what survived. Only a complete value word is editable. The station trailer allows a late interruption and adds no facts.
 - “Wait” by itself can ask Mara to pause. She holds the cut and asks for a complete line. A hint keeps the fragment. Cancelling discards it. A model can propose a correction, but cannot select the moment of the cut or declare a win.
 
+## Leave time for the second take
+
+A listener who paused for 30 seconds could save side A, accept an invitation to flip and lose the call in the middle of the second countdown. The station now checks the clock twice.
+
+- Mara offers the flip when at least 104 seconds remain. That includes 19 seconds to hear the 33-word sign-off and press the key.
+- Pressing **3** to enter B requires at least 85 seconds and two voice turns left in this session. The check runs again even if the invitation has already played. A rejected flip keeps a saved fragment or a completed A. **3** always works in the other direction while connected.
+- A fresh caller can press **3** after the opening bulletin. No flip, restart or hint extends the call or resets its voice turn limit. Neither the line nor an additional call is guaranteed to be available.
+
+The [clock test](../test/call-window.test.js) budgets for a first cut at word 6, a hint and a second cut in the countdown. At 110 words per minute, with 650 ms to react, 800 ms for the final transcript, three-word corrections at 135 words per minute and five seconds for each of two responses, the final line fits with about 2.4 seconds left. The timings are synthetic. Punctuation, connection delays or a longer pause could consume that margin. The browser exercise has no call-duration limit.
+
 ## A wrong answer worth keeping
 
 A local Qwen2.5 1.5B model heard the text “Could we keep the ferry moored for the night?” and proposed **leaves**. The language guard blocked the change. The caller got a generic clarification and kept the fragment. That counts as a miss. **10 of 11** initial scenarios reached their intended outcomes.

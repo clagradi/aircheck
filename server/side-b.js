@@ -38,7 +38,7 @@ export class FlipSide {
   }
 
   intro() {
-    return 'Side B. Yesterday’s broadcast is bleeding through. Keep the ferry waiting, the light on and the north channel closed. You get one change. Ask “what if” to try it on a copy. Press one to play, or three to flip back.';
+    return 'Side B. Yesterday’s bleeding through. One change. Keep the ferry waiting, light on, north channel closed. Ask “what if” to rehearse. Press one to play, three to return.';
   }
 
   play() {
@@ -74,7 +74,7 @@ export class FlipSide {
     this.onTape = false;
     if (this.solved) return 'You kept yesterday out. Press three to go back to side A.';
     if (this.phase === 'cut') return 'I still have your cut. Try saying, the ferry waits. Or press one to cut again.';
-    return this.dialogue('Let me finish the channel report. Cut in during the countdown and say, the ferry waits.' + again);
+    return this.dialogue('Press one. Interrupt the countdown and say, the ferry waits. Three flips back.');
   }
 
   answer(intent, authored, input) {

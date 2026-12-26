@@ -5,7 +5,7 @@ Verified on 25–26 December 2026 on the owner’s Mac with Node.js 22.23.4.
 | Check | Observed result |
 | --- | --- |
 | `npm run check` | JavaScript syntax checks passed for the server, provider adapter, relay, game and browser code. |
-| `npm test` | 114 tests passed, including both sides of the tape, retracted words and misleading model dialogue. HTTP and AI-provider tests use local stub servers and synthetic credentials. |
+| `npm test` | 121 tests passed, including both sides of the tape, retracted words, misleading model dialogue and the [time left for a second take](side-b.md#leave-time-for-the-second-take). HTTP and AI-provider tests use local stub servers and synthetic credentials. |
 | `npm run test:browser` | All 19 scenarios passed against the Node rehearsal, including targeted rechecks after correcting two ambiguous controls. A complete three-correction playthrough, keyboard interruption, rejected edit to an unplayed detail, reset, played-word tape and visible loss of an earlier correction were exercised. |
 | `npm run test:static` | 18 tests passed on the actual built files under `/aircheck/`. The Node-only delayed API test was skipped. No API requests were made. Refresh produced a fresh archive with loop 01 and no correction marks. |
 | Automated accessibility | No WCAG A/AA violations reported by axe on desktop and a 390-pixel viewport, including the expanded rules. This does not replace testing with assistive-technology users. |
@@ -15,7 +15,7 @@ Verified on 25–26 December 2026 on the owner’s Mac with Node.js 22.23.4.
 | [Spoken caller](spoken.md) | Synthetic narrowband audio. One transcript changed on the six clear lines after case and punctuation normalisation. The vocabulary run restored all three details in four loops. A second run after the guard reproduced it. |
 | [Self-corrections](spoken.md#when-a-caller-changes-their-mind) | 24 new transcripts, raw 13 correct and 9 wrong edits, guarded 19 correct and no wrong edits. On a replay of 228 earlier model decisions, 14 wrong change proposals remain. |
 | [Spare reel](spare.md) | 1,596 forecast cases, 34 exposed text scenarios on two paths and 24 recorded intent requests replayed locally. |
-| Worker | Eight checks in a local Workers runtime with a synthetic inference binding, including flipping both ways on one call. |
+| Worker | Nine checks in a local Workers runtime with a synthetic inference binding, including both directions of a flip and a 60-second line that stays on side A. |
 | Live provider or phone | No Twilio call, paid API or hosted model has been verified. |
 
 Node and Worker webhook contract checks assert `reportInputDuringAgentSpeech="any"`, so TwiML explicitly requests speech and keypad input during TTS. The welcome greeting remains non-interruptible (`welcomeGreetingInterruptible="none"`), but input during that greeting can reach the game and request a reply or replay before it finishes.

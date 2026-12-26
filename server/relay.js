@@ -5,8 +5,13 @@ import { reviewRevision } from './revision.js';
 import { FlipSide } from './side-b.js';
 import { SpareReel, recordingA } from '../shared/spare.js';
 
-// A caller needs time to interrupt after hearing the final word, “clear”.
-// Only a prefix of this exact on-air sign-off may be trimmed from a cut.
+// Budget before making the offer, then check again when the key arrives.
+// The reserve includes a missed cut, a hint and a retry. The extra 19 s
+// covers the 33-word sign-off and a key press at 110 words per minute.
+const SIDE_B_MS = 85_000;
+const OFFER_MS = 19_000;
+const MAX_TURNS = 40;
+// A caller can interrupt after “clear”. Trim only this exact sign-off.
 const SIGN_OFF = 'Midnight Radio. Press one to replay or two for a hint.';
 const REPLAY = ' Press one to replay the bulletin.';
 const words = text => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -39,6 +44,9 @@ export class RelaySession {
     this.config = config;
     this.onEnd = onEnd;
     this.now = now;
+    // Both transports start their hard timer at socket creation, before setup.
+    this.durationMs = (config?.maxCallSeconds ?? 180) * 1000;
+    this.deadline = now() + this.durationMs;
     this.intentFn = intentFn;
     this.game = new AircheckGame({ now });
     this.generation = 0;
@@ -54,12 +62,24 @@ export class RelaySession {
     if (!this.closed) this.send({ type: 'text', token: value, last: true, interruptible: true, preemptible: true });
   }
 
+  canFlip(lead = 0) {
+    return this.deadline - this.now() >= SIDE_B_MS + lead && this.turnCount <= MAX_TURNS - 2;
+  }
+
+  lastSide() {
+    // A new call also needs time for setup, the greeting and first bulletin.
+    if (this.durationMs < SIDE_B_MS + 45_000) return 'We’ll stay on side A.';
+    return 'No time for side B here. On a fresh call, press three after the first bulletin.';
+  }
+
   broadcast() {
     const story = this.game.broadcast();
-    const ending = this.game.solved
-      ? 'The whole fragment survived. For once, midnight passes. I found another recording. Press three to flip the tape.'
-      : SIGN_OFF;
-    this.text(story + ' ' + ending);
+    if (!this.game.solved) return this.text(story + ' ' + SIGN_OFF);
+    if (this.deadline - this.now() < 25_000) return this.text('Side A is safe. Midnight passes. Goodnight.');
+    const ending = this.canFlip(OFFER_MS)
+      ? 'I found another recording. Press three to flip the tape.'
+      : this.lastSide() + ' Press pound to hang up.';
+    this.text(story + ' The whole fragment survived. For once, midnight passes. ' + ending);
   }
 
   cancel() {
@@ -68,8 +88,16 @@ export class RelaySession {
     this.abort = null;
   }
 
+  active(generation = this.generation) {
+    if (this.closed || generation !== this.generation) return false;
+    if (this.now() < this.deadline) return true;
+    // A provider reply or socket frame can race the transport's timer.
+    this.end();
+    return false;
+  }
+
   async receive(data) {
-    if (this.closed) return;
+    if (!this.active()) return;
     if (data.type === 'setup') {
       if (this.ready) return;
       if (typeof data.callSid !== 'string' || !/^CA[a-fA-F0-9]{32}$/.test(data.callSid)) throw new Error('Invalid setup.');
@@ -91,6 +119,11 @@ export class RelaySession {
         if (this.sideB) {
           this.sideB = null;
           return this.broadcast();
+        }
+        if (!this.canFlip()) {
+          const state = this.game.solved ? 'Side A is safe. Press pound to hang up.'
+            : this.game.phase === 'cut' ? 'I still have your cut.' : 'Press one to replay side A.';
+          return this.text(this.game.speak(this.lastSide() + ' ' + state));
         }
         this.sideB = new FlipSide();
         return this.text(this.sideB.intro());
@@ -126,7 +159,7 @@ export class RelaySession {
     const input = String(data.voicePrompt ?? '').trim().slice(0, 1000);
     if (!input) return;
     this.turnCount += 1;
-    if (this.turnCount > 40) return this.end('turn-limit');
+    if (this.turnCount > MAX_TURNS) return this.end('turn-limit');
     this.cancel();
     const generation = this.generation;
     const controller = new AbortController();
@@ -152,14 +185,14 @@ export class RelaySession {
             proposal = {action:'unavailable'};
           }
         }
-        if (this.closed || generation !== this.generation) return;
+        if (!this.active(generation)) return;
         const {reply} = this.reel.answer(probe,position,proposal);
         return this.text(this.sideB ? this.sideB.dialogue(reply) : this.game.speak(reply));
       }
       const safe = intentConstraint(input);
       const question = safe && safe.action !== 'edit' ? safe : oneChangePrompt(input);
       const proposed = question ?? await this.intentFn(input, this.sideB ?? this.game, this.config, controller.signal);
-      if (this.closed || generation !== this.generation) return;
+      if (!this.active(generation)) return;
       const intent = constrainIntent(input, reviewRevision(input, proposed));
       if (this.sideB) return this.text(this.sideB.answer(intent, Boolean(question || intent !== proposed), input));
       if (intent.cancel) this.game.cancelCut();
@@ -187,7 +220,7 @@ export class RelaySession {
       const authored = question || intent !== proposed;
       this.text(this.game.speak(authored ? intent.reply : noEdit(this.game, input)));
     } catch (error) {
-      if (this.closed || generation !== this.generation || controller.signal.aborted) return;
+      if (!this.active(generation) || controller.signal.aborted) return;
       if (this.sideB) return this.text(this.sideB.dialogue(this.sideB.phase === 'cut'
         ? 'The signal faded. I still have your cut. Try that correction again.'
         : 'I lost the signal. Press one to replay side B.'));
