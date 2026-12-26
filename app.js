@@ -76,7 +76,11 @@ async function hearComparison(key) {
 }
 
 function announce(message) { $('announcer').textContent = message; }
-function respond(message, error = false) { $('response').textContent = message; $('response').classList.toggle('error', error); }
+function respond(message, error = false) {
+  $('try-other').hidden = true;
+  $('response').textContent = message;
+  $('response').classList.toggle('error', error);
+}
 
 async function request(action, body = {}) {
   let result;
@@ -97,6 +101,7 @@ function setBusy(value) {
   $('b-open').disabled = value;
   $('b-invite').disabled = value;
   $('send').disabled = value || !sessionId;
+  $('try-other').disabled = value || !sessionId;
   $('correction').disabled = value || !sessionId;
   $('play').disabled = value || !sessionId;
   $('reset').disabled = value;
@@ -381,10 +386,13 @@ async function cut(index = wordIndex) {
   try {
     const result = await request('cut', { prefix, durationMs });
     if (!result.ok) respond(result.error, true);
-    else {
+    else if (result.readOnly) {
+      $('playing-instruction').textContent = 'Midnight has passed. Your restored tape is safe.';
+      respond('Replay the bulletin, start a new archive, or try side B.');
+    } else {
       $('playing-instruction').textContent = 'A fragment caught. Tell Mara one word to change.';
-      respond('You caught that fragment. What should the bulletin say instead?');
-      announce('Tape cut. Type one correction, then select Say it.');
+      respond('Try “What if the ferry waits?” on a spare reel, or say your correction to change the tape.');
+      announce('Tape cut. Ask a “what if” question to preview, or type one correction, then select Say it.');
     }
   } catch (error) { respond(error.message, true); }
   finally { setBusy(false); $('correction').focus(); }
@@ -399,8 +407,13 @@ async function say(text) {
     const previousLoop = state.loop;
     const result = await request('say', { text });
     if (!result.ok) { respond(result.error, true); announce(result.error); return; }
-    $('correction').value = '';
+    $('correction').value = result.preview ? text : '';
     setBusy(false);
+    if (result.preview) {
+      if (result.scope) $('playing-instruction').textContent = 'Spare reel. Your original cut is still here.';
+      $('correction').focus({ preventScroll:true });
+      $('correction').select();
+    }
     if (result.reset) {
       wordIndex = -1;
       render();
@@ -414,7 +427,16 @@ async function say(text) {
       playSpeech(result.speech);
       $('play').focus({ preventScroll: true });
     } else if (result.speech === state.bulletin) { playSpeech(result.speech); $('play').focus({ preventScroll: true }); }
-    else if (result.speech) { respond(result.speech); announce(result.speech); speakOnDevice(result.speech); }
+    else if (result.speech) {
+      respond(result.speech);
+      announce(result.speech);
+      speakOnDevice(result.speech);
+      if (result.preview && result.scope) {
+        $('try-other').textContent = result.scope === 'current' ? 'And at the end?' : 'And on this cut?';
+        $('try-other').hidden = false;
+      }
+      if (result.preview) ($(result.scope ? 'try-other' : 'response')).scrollIntoView({block:'nearest'});
+    }
   } catch (error) { respond(error.message, true); }
   finally { setBusy(false); }
 }
@@ -443,6 +465,8 @@ $('cut').addEventListener('click', () => cut());
 $('reset').addEventListener('click', reset);
 $('caller-form').addEventListener('submit', event => { event.preventDefault(); say($('correction').value); });
 $('hint').addEventListener('click', () => say('help'));
+$('try-other').addEventListener('click', () => say($('try-other').textContent));
+$('correction').addEventListener('input', () => { $('try-other').hidden = true; });
 $('voice-toggle').addEventListener('change', () => {
   if (!$('voice-toggle').checked) {
     stopComparison();

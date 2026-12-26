@@ -33,7 +33,7 @@
       <ol>
         <li><strong>Play the bulletin.</strong> Watch the words arrive. Audio is optional.</li>
         <li><strong>Interrupt after a wrong detail.</strong> Press the cut button, Space, or a played word.</li>
-        <li><strong>Say the corrected line.</strong> “The ferry waits” counts as your edit. Keep the light on and the north channel closed too.</li>
+        <li><strong>Say the corrected line.</strong> “What if the ferry waits?” tests a copy. “The ferry waits” changes your tape. Keep the light on and the north channel closed too.</li>
       </ol>
       <p>Only your caught prefix survives. Work from the first mistake to the last, keeping earlier corrections inside the next cut. Turn on Hear Mara to follow the recorded bulletin. Silent play uses a simulated clock. A phone call uses Twilio’s reported playback boundary.</p>
     </section>
@@ -90,6 +90,7 @@
           <div class="caller-heading"><label for="correction">Your line to Mara</label><button type="button" class="text-button" id="hint">Need a hint?</button></div>
           <div class="input-row"><input id="correction" type="text" placeholder="Try “the ferry waits”" autocomplete="off" maxlength="300" disabled><button id="send" type="submit" disabled>Say it <span aria-hidden="true">↗</span></button></div>
           <p id="response" class="response" role="status">Opening a fresh browser archive…</p>
+          <button type="button" class="text-button" id="try-other" hidden>And at the end?</button>
         </form>
       </div>
 
@@ -213,12 +214,13 @@
             </div>
           </div>
           <form id="b-fix" hidden>
-            <label for="b-line">Your correction for Mara</label>
-            <div><input id="b-line" type="text" autocomplete="off" maxlength="180" required placeholder="Type a corrected line"><button>Say it</button></div>
+            <label for="b-line">Ask Mara or correct one word</label>
+            <div><input id="b-line" type="text" autocomplete="off" maxlength="180" required placeholder="A correction or a what-if"><button>Say it</button></div>
           </form>
           <div class="b-feedback">
             <p role="status" id="b-response" aria-atomic="true">Follow the words. Cut after one you want to keep.</p>
             <div class="b-after">
+              <button type="button" class="b-link" id="b-other" hidden>And at the end?</button>
               <button type="button" class="b-link" id="b-again" hidden>Try another cut</button>
               <button type="button" class="b-link" id="b-listen" hidden>Hear the result</button>
               <button type="button" class="b-link" id="b-hint">Need a hint?</button>

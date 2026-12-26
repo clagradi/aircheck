@@ -63,11 +63,22 @@ export class AircheckGame {
   }
 
   interrupt(prefix, durationMs = null, source = 'rehearsal') {
-    const text = clean(prefix).slice(0, 700);
-    if (this.lastKind !== 'bulletin' || !text || !comparable(this.lastSpeech).startsWith(comparable(text))) {
+    const text = typeof prefix === 'string' && prefix.length <= 700 ? clean(prefix) : '';
+    const onAir = this.lastKind === 'bulletin';
+    const heard = comparable(text);
+    if (!onAir || !heard || !comparable(this.lastSpeech).startsWith(heard)) {
+      // A replacement playback report revokes the first boundary, even when
+      // unreadable. A report during *dialogue* has no authority over a cut.
+      if (onAir && this.phase === 'cut') {
+        this.heard = '';
+        this.phase = 'playing';
+      }
       this.record('ignored-cut', 'The reported cut did not belong to the current bulletin.');
       return { ok: false, error: 'Play the bulletin and interrupt after a word you want to change.' };
     }
+    // A caller may still stop a restored playback to request a replay
+    // or a new game. Accept the playback report without reopening editing.
+    if (this.solved) return { ok:true, readOnly:true, heard:text };
     this.heard = text;
     this.phase = 'cut';
     this.record('cut', text, { durationMs: Number.isFinite(durationMs) ? durationMs : null, source });
@@ -76,6 +87,7 @@ export class AircheckGame {
 
   edit(field, value) {
     const fact = Object.hasOwn(FACTS, field) ? FACTS[field] : null;
+    if (this.solved) return { ok:false, error:'Midnight has passed. Replay the tape or start a new archive.' };
     if (this.phase !== 'cut') return { ok: false, error: 'Interrupt the bulletin first. The archive can only edit a fragment you caught.' };
     if (!fact || ![fact.before, fact.after].includes(value)) return { ok: false, error: 'That change does not belong to this bulletin.' };
     const old = this.world[field];
@@ -84,8 +96,8 @@ export class AircheckGame {
       light: new RegExp(`(\\blighthouse\\s+is\\s+)${old}\\b`, 'i'),
       channel: new RegExp(`(\\bnorth\\s+channel\\s+is\\s+)${old}\\b`, 'i'),
     };
-    if (!patterns[field].test(this.heard)) return { ok: false, error: `You cut before “${fact.label.toLowerCase()} ${field === 'ferry' ? '' : 'is '}${old}”. Let that detail play, then interrupt.` };
-    if (old === value) return { ok: false, error: `The fragment already says “${value}”. Choose a different word.` };
+    if (!patterns[field].test(this.heard)) return { ok: false, reason:'missing', error: `You cut before “${fact.label.toLowerCase()} ${field === 'ferry' ? '' : 'is '}${old}”. Let that detail play, then interrupt.` };
+    if (old === value) return { ok: false, reason:'same', error: `The fragment already says “${value}”. Choose a different word.` };
     const before = this.world;
     this.survivor = this.heard.replace(patterns[field], `$1${value}`);
     this.loop += 1;
@@ -131,7 +143,7 @@ const meanings = {
   light: { on: /\b(?:on|lit|bright|illuminate)\b|\blight (?:it|up)\b/, off: /\b(?:off|unlit|dark|extinguish)\b/ },
   channel: { closed: /\b(?:close(?:s|d)?|closing|blocked|block|rocks|shut|sealed)\b/, clear: /\b(?:clear|open(?:s|ed)?|opening|unblocked|reopen)\b/ },
 };
-const fieldsIn = text => Object.keys(subjects).filter(field => subjects[field].test(text));
+export const fieldsIn = text => Object.keys(subjects).filter(field => subjects[field].test(text));
 const valuesIn = (text, field) => Object.entries(meanings[field]).filter(([, pattern]) => pattern.test(text)).map(([value]) => value);
 const negative = /\b(?:dont|do not|not|never|isnt|wont|cant|cannot|wouldnt|shouldnt|couldnt|mustnt|without|no reset|no restart)\b/;
 const cancellation = /\b(?:cancel|never mind|nevermind|forget (?:it|that)|scratch that|take that back|no changes?|change nothing|do nothing|ignore (?:that|what i)|leave (?:the )?(?:it|bulletin|tape|archive|everything) (?:alone|as is|as it is|unchanged)|hold on|hang on|wait a (?:second|minute|moment))\b/;
@@ -205,6 +217,7 @@ function explicitControl(raw, text) {
   if (/^(?:play|repeat|read|replay) (?:the |that )?(?:bulletin|broadcast|message|recording) no (?:hang on |wait )?(?:id rather have|give me) (?:a )?(?:hint|clue)(?: please)?$/.test(text)) return {action:'hint'};
   if (/^(?:im stuck |i am stuck )?(?:please )?(?:can i (?:get|have) |could i (?:get|have) |give me |can you give me |id (?:like|rather have) )?(?:a )?(?:small |little |quick )?(?:hint|clue)(?: about (?:the |this )?puzzle| without (?:telling|giving) me the answer)?(?: please)?$/.test(text)) return {action:'hint'};
   if (/^(?:please )?(?:replay|repeat|play) (?:the )?(?:whole )?(?:opening )?(?:bulletin|broadcast|message|recording) (?:please )?(?:do not|dont|never) (?:reset|restart)(?: (?:the |my )?(?:game|puzzle|archive))?$/.test(text)) return {action:'replay'};
+  if (/^(?:(?:please|just|could you|can you) )*read (?:the |that |this )?(?:message|recording|bulletin|broadcast|tape|announcement|it) back(?: to me)?(?: again| once more| one more time)?(?: please)?$/.test(text)) return {action:'replay'};
   if (/^(?:no changes?(?: yet)? )?(?:please )?(?:just )?(?:let me hear|can i hear|could i hear|read|play|repeat) (?:the |that |this )?(?:message|recording|bulletin|broadcast|tape|announcement|it)(?: again| once more| one more time)(?: please)?$/.test(text)) return {action:'replay'};
   if (/^(?:please )?(?:start|begin) a (?:new|fresh) (?:game|archive|attempt)(?: please)?(?: (?:and )?(?:clear|erase|discard) (?:all )?(?:the |my )?progress(?: ive made)?)?$/.test(text)) return {action:'reset'};
   return null;
@@ -235,7 +248,7 @@ function confirmedRevision(raw, text) {
 
 // An archive reset loses the caller's work. Match an explicit command, not
 // a keyword buried in a story, condition or report of a previous reset.
-const resetCommand = /^(?:(?:please|do|just|lets|now|can you|could you) )*(?:(?:restart|reset)(?: (?:all )?(?:the |my |this )?(?:entire |whole )?(?:game|archive|tape|puzzle|session|attempt|progress|choices))?|start (?:my |the )?(?:whole )?(?:(?:game|archive|tape|puzzle|attempt) )?over|(?:start |begin )?(?:a )?new archive)(?: from (?:the (?:very )?beginning|scratch|the original bulletin))?(?: please)?$/;
+const resetCommand = /^(?:(?:please|do|just|lets|now|can you|could you) )*(?:(?:restart|reset)(?: (?:all )?(?:the |my |this )?(?:entire |whole )?(?:game|archive|tape|puzzle|session|attempt|progress|choices))?|start (?:my |the )?(?:whole )?(?:(?:game|archive|tape|puzzle|attempt) )?over|(?:start |begin )?(?:a )?new archive)(?: from (?:the (?:very )?beginning|scratch|the original (?:bulletin|tape|recording)))?(?: please)?$/;
 function resetRequested(text) {
   const commands=text
     .replace(/^(?:lets )?go back to the (?:very )?beginning and /,'')
@@ -338,6 +351,14 @@ function analyzeIntent(input) {
   const values = valuesIn(analysis,field);
   if (values.length !== 1) return values.length ? unchanged() : null;
   return { action:'edit', field, value:values[0] };
+}
+
+export function choiceQuestion(field) {
+  return {
+    ferry:'Should the ferry leave or wait?',
+    light:'Should the lighthouse be on or off?',
+    channel:'Should the north channel be clear or closed?',
+  }[field];
 }
 
 export function intentConstraint(input) { return analyzeIntent(input); }
