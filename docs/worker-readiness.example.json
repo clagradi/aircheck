@@ -1,0 +1,46 @@
+{
+  "checkedAt": null,
+  "remainingPreparationCalls": 2,
+  "counters": {
+    "receipt": null,
+    "workerName": "aircheck-midnight",
+    "stationName": "midnight",
+    "day": null,
+    "lifetimeCalls": null,
+    "dailyCalls": null,
+    "dailyTurns": null
+  },
+  "funding": {
+    "receipt": null,
+    "currency": "USD",
+    "availableUsd": null,
+    "validThrough": null,
+    "promoApplied": false,
+    "outOfPocketUsd": null,
+    "automaticRechargeDisabled": false
+  },
+  "number": {
+    "receipt": null,
+    "country": null,
+    "type": null,
+    "inboundOnly": false,
+    "dedicatedInboundActive": false,
+    "publicDialInPassed": false,
+    "availableThrough": null
+  },
+  "worker": {
+    "receipt": null,
+    "freePlan": false,
+    "availableThrough": null,
+    "limits": null,
+    "sourceSha256": null,
+    "configSha256": null
+  },
+  "model": {
+    "receipt": null,
+    "actualWorkerInferencePassed": false,
+    "freeAllocationNeuronsUsedToday": null,
+    "maxObservedInputTokens": null
+  },
+  "liveCall": { "receipt": null, "passed": false }
+}

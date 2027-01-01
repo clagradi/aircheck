@@ -9,6 +9,7 @@ const token = 'synthetic-only-for-the-local-runtime';
 const account = 'AC' + '1'.repeat(32);
 const callSid = 'CA' + '2'.repeat(32);
 const build = await readFile(new URL('./.build/worker.js', import.meta.url), 'utf8');
+const observations = await readFile(new URL('./observations.sql', import.meta.url), 'utf8');
 // This local-only entry substitutes just the paid model. The real bundle, Twilio
 // SDK, WebSocket upgrade, SQLite quotas and game are exercised in workerd.
 const harness = `
@@ -16,10 +17,23 @@ import service, { Station as RealStation } from './bundle.js';
 const ai = { run(model, payload) {
   if (!model.includes('llama') || payload.response_format.type !== 'json_object'
       || !payload.messages.at(-1).content.includes('stay at the pier')) throw Error('Bad request');
-  return { response: { action: 'edit', field: 'ferry', value: 'waits' } };
+  const phrase = payload.messages.at(-1).content;
+  const usage = phrase.includes('unmeasured') ? {} :
+    phrase.includes('short') ? { input_tokens: 811 } : { prompt_tokens: 912 };
+  return { response: { action: 'edit', field: 'ferry', value: 'waits' }, usage };
 }};
 export class Station extends RealStation {
-  constructor(state, env) { super(state, { ...env, AI: ai }); }
+  constructor(state, env) {
+    super(state, { ...env, AI: ai });
+    if (env.TEST_PREVIOUS_DAY === '1')
+      this.sql.exec("INSERT OR IGNORE INTO limits VALUES(1,'2020-01-01',6,40,9)");
+  }
+  // Only this isolated test class can run the packaged, read-only operator query.
+  async fetch(request) {
+    if (new URL(request.url).pathname === '/test-local-observations')
+      return Response.json(this.sql.exec(${JSON.stringify(observations)}).toArray());
+    return super.fetch(request);
+  }
 }
 export default { fetch(request, env) { return service.fetch(request, { ...env, AI: ai }); } };
 `;
@@ -137,6 +151,52 @@ test('flipping the live local socket preserves side A and shares a single model 
   assert.equal(JSON.parse(end.handoffData).reason,'station-turn-limit');
   ws.close();
 });
+test('Data Studio query captures measured peaks without storing caller text, identifiers or guessed usage', async t=>{
+  const mf=local(t);
+  const ns=await mf.getDurableObjectNamespace('STATION');
+  const station=ns.get(ns.idFromName('midnight'));
+  const url=origin+'/test-local-observations';
+  const read=async()=> (await station.fetch(url)).json();
+  assert.equal((await mf.dispatchFetch(url)).status,404);
+  assert.deepEqual(await read(),[]);
+  const ws=(await connect(mf)).webSocket;
+  ws.accept();
+  await reply(ws,{type:'setup',callSid,accountSid:account});
+  const day=new Date().toISOString().slice(0,10);
+  const row={day,lifetimeCalls:1,dailyCalls:1,dailyTurns:0,modelResponses:0,
+    measuredResponses:0,maxObservedInputTokens:null};
+  assert.deepEqual(await read(),[row]);
+  for (const [extra, expected] of [['unmeasured',null],['please',912],['short',912]]) {
+    await reply(ws,{type:'dtmf',digit:'0'});
+    ws.send(JSON.stringify({type:'interrupt',utteranceUntilInterrupt:'At midnight, the last ferry leaves.'}));
+    const response=await reply(ws,{type:'prompt',voicePrompt:'Have the boat stay at the pier '+extra,last:true});
+    assert.match(response.token,/ferry waits/);
+    row.dailyTurns++; row.modelResponses++;
+    if (expected !== null) row.measuredResponses++;
+    row.maxObservedInputTokens=expected;
+    assert.deepEqual(await read(),[row]);
+  }
+  ws.close();
+  assert.deepEqual(await read(),[row]);
+});
+
+test('reading an older UTC day leaves the lifetime counter intact across the next call', async t=>{
+  const mf=local(t,{TEST_PREVIOUS_DAY:'1'});
+  const ns=await mf.getDurableObjectNamespace('STATION');
+  const station=ns.get(ns.idFromName('midnight'));
+  const read=async()=> (await (await station.fetch(origin+'/test-local-observations')).json())[0];
+  const expected={day:new Date().toISOString().slice(0,10),lifetimeCalls:9,dailyCalls:0,dailyTurns:0,
+    modelResponses:0,measuredResponses:0,maxObservedInputTokens:null};
+  assert.deepEqual(await read(),expected);
+  assert.match(await (await voice(mf)).text(),/ConversationRelay/);
+  const ws=(await connect(mf)).webSocket;
+  ws.accept();
+  await reply(ws,{type:'setup',callSid,accountSid:account});
+  ws.close();
+  assert.deepEqual(await read(),{...expected,lifetimeCalls:10,dailyCalls:1});
+  assert.equal((await connect(mf)).status,429);
+});
+
 test('a shared SQLite counter caps calls even after a socket ends',async t=>{
   const mf=local(t,{MAX_TOTAL_CALLS:'1'});
   const ws=(await connect(mf)).webSocket;

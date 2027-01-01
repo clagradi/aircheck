@@ -79,6 +79,9 @@ export class Station {
     this.cfg = configuration(env);
     this.active = 0;
     this.sql.exec('CREATE TABLE IF NOT EXISTS limits (id INTEGER PRIMARY KEY, day TEXT, calls INTEGER, turns INTEGER, lifetime INTEGER)');
+    // A single row for the station. No transcripts, identifiers, times of
+    // calls or model replies. Keep existing quota state on deployment.
+    this.sql.exec('CREATE TABLE IF NOT EXISTS inference (id INTEGER PRIMARY KEY, responses INTEGER, samples INTEGER, peak INTEGER)');
   }
 
   counts() {
@@ -121,6 +124,13 @@ export class Station {
       if (this.counts().turns >= cfg.turns) throw new Error('Station turn allowance used.');
       this.sql.exec('UPDATE limits SET turns=turns+1 WHERE id=1');
       const result = await this.env.AI.run(model, body);
+      // Include responses billed after the caller changed their mind. Usage
+      // metadata is optional. Do not treat a missing measurement as zero.
+      const input = result?.usage?.prompt_tokens ?? result?.usage?.input_tokens;
+      const measured = Number.isSafeInteger(input) && input > 0;
+      this.sql.exec(`INSERT INTO inference VALUES(1,1,?,?)
+        ON CONFLICT(id) DO UPDATE SET responses=responses+1, samples=samples+excluded.samples,
+        peak=max(peak,excluded.peak)`, measured ? 1 : 0, measured ? input : 0);
       signal.throwIfAborted();
       return result?.response ?? result?.choices?.[0]?.message?.content;
     };
